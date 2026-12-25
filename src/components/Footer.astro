@@ -31,6 +31,12 @@ const year = new Date().getFullYear();
         <a href={profile.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
       )}
       <a href="#main-content" class="footer-top">Back to top ↑</a>
+      <button type="button" class="footer-replay" data-replay-intro>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M8 5v14l11-7-11-7Z"></path>
+        </svg>
+        <span>Replay intro</span>
+      </button>
       <span class="footer-copy">© {year} · {profile.location}</span>
     </div>
   </div>
@@ -84,6 +90,27 @@ const year = new Date().getFullYear();
   .footer-top {
     color: var(--accent) !important;
     font-weight: 600;
+  }
+
+  .footer-replay {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 36px;
+    padding: 0 0.65rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 0.84rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: color var(--t-fast) var(--ease-out), border-color var(--t-fast) var(--ease-out);
+  }
+
+  .footer-replay:hover {
+    color: var(--accent);
+    border-color: var(--border-accent);
   }
 
   .footer-copy {

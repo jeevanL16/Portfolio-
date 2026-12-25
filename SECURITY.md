@@ -22,6 +22,7 @@ On every `npm run build`, [scripts/generate-headers.mjs](scripts/generate-header
   - `style-src 'self' 'unsafe-inline'` (currently required for Astro inline scoped styles and dynamic `style` attributes such as `view-transition-name` and animation variables)
   - `img-src 'self' data:`
   - `font-src 'self'`
+  - `media-src 'self'`
   - `connect-src 'self'`
   - `frame-src 'none'`
   - `frame-ancestors 'none'`
@@ -36,7 +37,9 @@ On every `npm run build`, [scripts/generate-headers.mjs](scripts/generate-header
 - **`Cross-Origin-Opener-Policy`:** `same-origin`
 - **`Cross-Origin-Resource-Policy`:** `same-origin`
 
-Verified locally under Playwright serving the exact generated `dist/_headers`: **0 CSP violations** across all routes, theme switching, GlowCursor, Balatro WebGL, ClientRouter navigation, and contact form submission.
+Verified locally under Playwright serving the exact generated `dist/_headers`: **0 CSP violations** across all routes, cinematic intro playback, theme switching, GlowCursor, Balatro WebGL, ClientRouter navigation, and contact form submission.
+
+Route-specific cache policy: hashed `/_astro/*` assets use `immutable` (`max-age=31536000`); unversioned `/videos/*` serves `Content-Type: video/mp4`, `Accept-Ranges: bytes`, and `Cache-Control: public, max-age=86400, stale-while-revalidate=604800` (intentionally not `immutable` so future video updates propagate within 24 hours).
 
 ---
 
@@ -47,7 +50,7 @@ Verified locally under Playwright serving the exact generated `dist/_headers`: *
   - Inline JSON-LD in `BaseLayout.astro` escapes `<` as `\u003c`.
   - Contact form rejects `<` and `>` inside single-line name and organisation fields and relies on strict SHA-256 `script-src` CSP as defense-in-depth.
 - **Contact Form Abuse, Email Header Injection & CSRF:**
-  - Client validates length limits (`name`: 2–80 chars Unicode-safe, `email`: ≤254 chars RFC-style check, `organization`: ≤120 chars, `message`: 10–2000 chars), strips ASCII control characters (`\0`, `\r`, `\n` on single-line inputs), enforces an exact `Set` allowlist for `reason`, caps encoded payload at `16 KB`, prevents duplicate submissions (in-flight lock + 30s identical-payload cooldown), enforces a `1.2s` minimum interaction time, includes a hidden `bot-field` honeypot, uses `credentials: 'same-origin'` + `redirect: 'manual'`, rejects redirects/non-`2xx`/generic fallback HTML echoing `data-contact-form` or `data-netlify=`, and displays success **only** after confirmed server acceptance.
+  - Client validates length limits (`name`: 2–80 chars Unicode-safe, `email`: ≤254 chars RFC-style check, `organization`: ≤120 chars, `message`: 10–2000 chars), strips ASCII control characters (`\0`, `\r`, `\n` on single-line inputs), enforces an exact `Set` allowlist for `reason`, caps encoded payload at `16 KB`, prevents duplicate submissions (in-flight lock + 30s identical-payload cooldown), enforces a `1.2s` minimum interaction time, includes a hidden `bot-field` honeypot, uses `credentials: 'same-origin'` + `redirect: 'follow'` guarded by a same-origin URL check and `connect-src 'self'` CSP, rejects non-`2xx`/non-HTML/home-page fallback HTML echoing `data-contact-form` or `data-netlify=`, and displays success **only** when the response contains the dedicated `/message-sent/` marker (`data-contact-success-page="true"`).
   - Fixed recipient is configured server-side in Netlify Forms notifications — visitors cannot choose arbitrary recipients or SMTP headers.
   - **What is delegated to Netlify Forms:** Server-side persistence, Akismet spam filtering, server-side rate limiting, recipient routing, reply-to email handling, and CSRF/origin enforcement are managed by Netlify's platform (client-side validation alone is never treated as a security boundary).
 - **External Links & Open Redirects:**
@@ -78,5 +81,5 @@ Running `npm audit --audit-level=low` reports 6 transitive **build-time** adviso
 1. **Client validation vs. server validation:** When using pure static Netlify Forms without a custom Edge Function, custom field regex rules and the 16 KB / allowlist checks run client-side; server-side enforcement relies on Netlify Forms' built-in limits and spam filtering.
 2. **`style-src 'unsafe-inline'`:** Retained because Astro emits scoped inline styles and dynamic inline `style` attributes for transitions and CSS custom properties.
 3. **Historical Git exposure of `Jeevan_L_Resume.pdf`:** `Jeevan_L_Resume.pdf` (containing a personal phone number) has been **untracked** via `git rm --cached Jeevan_L_Resume.pdf` (local copy preserved) and added to `.gitignore`, and hardcoded phone literals were removed from verification scripts. However, the file still exists in past commit `6678bf1` on GitHub if the repo is public. Rewriting history was intentionally **not** run without approval. Safe remediation options: make the repo private, or rewrite history with `git filter-repo --path Jeevan_L_Resume.pdf --invert-paths` followed by a coordinated force-push (or start a fresh repo commit history).
-4. **No live email test yet:** Netlify Forms email delivery cannot be verified locally; send a test submission after deploying to Netlify.
+4. **No live email test yet:** Netlify Forms storage and email delivery cannot be verified locally; deploy these changes, ensure Netlify form detection is enabled, confirm the verification email sent to `jeevanl.1604@gmail.com`, and submit one real test message.
 5. **ReCAPTCHA / Turnstile:** Not enabled by default to avoid extra third-party cookies/scripts; enable only if automated spam gets past honeypot + Netlify Akismet filtering.

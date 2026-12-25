@@ -127,7 +127,7 @@ const reasons = [
       <form
         name="contact"
         method="POST"
-        action="/#contact"
+        action="/message-sent/"
         data-netlify="true"
         netlify-honeypot="bot-field"
         accept-charset="UTF-8"
@@ -1016,17 +1016,20 @@ const reasons = [
           body: encoded,
           signal: controller.signal,
           credentials: 'same-origin',
-          redirect: 'manual',
+          redirect: 'follow',
         });
 
-        // Reject redirects, non-2xx codes, and generic fallback HTML echoing our own form
-        let accepted = res.type !== 'opaqueredirect' && res.ok && res.status >= 200 && res.status < 300;
+        // Accept ONLY a same-origin 2xx response serving our dedicated /message-sent/ page.
+        // Rejects 404/405/5xx, cross-origin redirects, and fallback HTML echoing the contact form.
+        let accepted = res.ok && res.status >= 200 && res.status < 300;
         if (accepted) {
+          const sameOrigin = !res.url || new URL(res.url, window.location.origin).origin === window.location.origin;
           const ct = (res.headers.get('content-type') || '').toLowerCase();
-          const hasAllowedType = !ct || ct.includes('text/html') || ct.includes('text/plain') || ct.includes('application/json');
-          const resBody = res.status === 204 ? '' : await res.text();
-          const looksLikeOwnPage = resBody.includes('data-contact-form') || resBody.includes('data-netlify=');
-          accepted = hasAllowedType && !looksLikeOwnPage;
+          const isHtml = !ct || ct.includes('text/html');
+          const resBody = await res.text();
+          const isSuccessPage = resBody.includes('data-contact-success-page="true"');
+          const looksLikeOwnForm = resBody.includes('data-contact-form') || resBody.includes('data-netlify=');
+          accepted = sameOrigin && isHtml && isSuccessPage && !looksLikeOwnForm;
         }
 
         if (accepted) {

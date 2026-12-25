@@ -1,0 +1,80 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Message sent | Jeevan L"
+  description="Your message has been received."
+  noIndex={true}
+>
+  <section class="sent-page" data-contact-success-page="true" aria-labelledby="sent-heading">
+    <div class="container sent-inner">
+      <svg class="sent-check" viewBox="0 0 52 52" aria-hidden="true">
+        <circle class="check-circle" cx="26" cy="26" r="24" fill="none" />
+        <path class="check-mark" fill="none" d="M15 27l7 7 15-16" />
+      </svg>
+      <p class="section-eyebrow">Contact</p>
+      <h1 id="sent-heading" class="sent-title">Message sent.</h1>
+      <p class="section-subtitle sent-desc">
+        Thanks for reaching out! I've received your message and will get back to you soon.
+      </p>
+      <div class="sent-actions">
+        <a class="btn-primary" href="/" data-magnetic>Return home</a>
+        <a class="btn-secondary" href="/projects/" data-magnetic>View projects</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .sent-page {
+    min-height: calc(100svh - 160px);
+    display: flex;
+    align-items: center;
+    padding-top: 6rem;
+    padding-bottom: 4rem;
+  }
+
+  .sent-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.95rem;
+  }
+
+  .sent-check {
+    width: 56px;
+    height: 56px;
+    margin-bottom: 0.25rem;
+  }
+
+  .check-circle {
+    stroke: var(--online);
+    stroke-width: 2.5;
+  }
+
+  .check-mark {
+    stroke: var(--online);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .sent-title {
+    font-size: clamp(2.25rem, 5vw, 3.6rem);
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    line-height: 1.05;
+  }
+
+  .sent-desc {
+    max-width: 44ch;
+  }
+
+  .sent-actions {
+    margin-top: 0.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+</style>

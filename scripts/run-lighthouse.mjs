@@ -81,6 +81,7 @@ const MIME = {
   '.png': 'image/png',
   '.webp': 'image/webp',
   '.woff2': 'font/woff2',
+  '.mp4': 'video/mp4',
   '.txt': 'text/plain; charset=utf-8',
   '.xml': 'application/xml; charset=utf-8',
 };
@@ -98,6 +99,21 @@ const server = http.createServer((req, res) => {
   }
   const ext = path.extname(filePath).toLowerCase();
   const contentType = MIME[ext] || 'application/octet-stream';
+  if (ext === '.mp4' && req.headers.range) {
+    const stat = fs.statSync(filePath);
+    const [s, e] = req.headers.range.replace('bytes=', '').split('-');
+    const start = parseInt(s, 10);
+    const end = e ? Math.min(stat.size - 1, parseInt(e, 10)) : stat.size - 1;
+    res.writeHead(206, {
+      ...hdrs,
+      'Content-Type': 'video/mp4',
+      'Content-Range': `bytes ${start}-${end}/${stat.size}`,
+      'Accept-Ranges': 'bytes',
+      'Content-Length': end - start + 1,
+    });
+    fs.createReadStream(filePath, { start, end }).pipe(res);
+    return;
+  }
   const raw = fs.readFileSync(filePath);
   const acceptsGzip = (req.headers['accept-encoding'] || '').includes('gzip');
   const compressible = /^\.(html|css|js|json|svg|txt|xml)$/.test(ext);

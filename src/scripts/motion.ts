@@ -14,6 +14,8 @@ let deferredId: number | null = null;
 let deferredKind: 'idle' | 'timeout' | null = null;
 let ctx: gsap.Context | null = null;
 let pageTriggers: ScrollTrigger[] = [];
+let heroPlayed = false;
+let startRolesRef: () => void = () => {};
 
 const isMotionDisabled = () =>
   window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
@@ -70,9 +72,97 @@ export function cleanupPortfolioMotion(): void {
   }
 }
 
-export function initPortfolioMotion(): void {
-  cleanupPortfolioMotion();
+export function playHeroEntrance(mode: 'cinematic' | 'fast' | 'instant' = 'cinematic'): void {
+  if (heroPlayed) return;
+  heroPlayed = true;
+  if (mode === 'instant' || isMotionDisabled()) {
+    revealAllContent();
+    startRolesRef();
+    return;
+  }
 
+  const hero = document.querySelector<HTMLElement>('[data-hero]');
+  if (!hero) {
+    startRolesRef();
+    return;
+  }
+
+  const fast = mode === 'fast';
+  const s = fast ? 0.42 : 1;
+
+  const tl = gsap.timeline({
+    defaults: { ease: 'power3.out' },
+    onComplete: () => {
+      const doneEls = hero.querySelectorAll<HTMLElement>(
+        '[data-hero-ambient], [data-hero-avail], [data-hero-eyebrow], [data-char], [data-portrait-entrance], [data-hero-roles], [data-hero-intro], [data-hero-action], [data-scroll-cue]'
+      );
+      gsap.set(doneEls, { clearProps: 'opacity,transform' });
+      const nav = document.querySelector<HTMLElement>('[data-nav-shell]');
+      if (nav) gsap.set(nav, { clearProps: 'opacity,transform' });
+      startRolesRef();
+    },
+  });
+
+  const ambient = hero.querySelector('[data-hero-ambient]');
+  const header = document.querySelector('[data-nav-shell]');
+  const avail = hero.querySelector('[data-hero-avail]');
+  const eyebrow = hero.querySelector('[data-hero-eyebrow]');
+  const chars = hero.querySelectorAll('[data-char]');
+  const portraitEntrance = hero.querySelector('[data-portrait-entrance]');
+  const roleBox = hero.querySelector('[data-hero-roles]');
+  const intro = hero.querySelector('[data-hero-intro]');
+  const actions = hero.querySelectorAll('[data-hero-action]');
+  const scrollCue = hero.querySelector('[data-scroll-cue]');
+
+  if (ambient) tl.from(ambient, { opacity: 0, duration: 0.45 * s }, 0);
+  if (header) tl.from(header, { y: -12, opacity: 0, duration: 0.36 * s }, 0);
+  if (avail) tl.from(avail, { y: 10, opacity: 0, duration: 0.34 * s }, 0.08 * s);
+  if (eyebrow) tl.from(eyebrow, { y: 10, opacity: 0, duration: 0.34 * s }, 0.15 * s);
+
+  if (chars.length) {
+    tl.from(
+      chars,
+      {
+        yPercent: 108,
+        opacity: 0,
+        duration: 0.44 * s,
+        stagger: 0.028 * s,
+        ease: 'power4.out',
+      },
+      0.22 * s
+    );
+  }
+
+  // Portrait stays visible (opacity: 1) from frame 0 to protect LCP
+  if (portraitEntrance) {
+    tl.from(
+      portraitEntrance,
+      {
+        y: 18,
+        scale: 0.97,
+        rotation: -1.6,
+        duration: 0.62 * s,
+        ease: 'power3.out',
+      },
+      0.1 * s
+    );
+  }
+
+  if (roleBox) tl.from(roleBox, { y: 12, opacity: 0, duration: 0.36 * s }, 0.35 * s);
+  if (intro) tl.from(intro, { y: 12, opacity: 0, duration: 0.38 * s }, 0.45 * s);
+  if (actions.length) {
+    tl.from(actions, { y: 10, opacity: 0, duration: 0.3 * s, stagger: 0.045 * s }, 0.55 * s);
+  }
+  if (scrollCue) {
+    tl.from(scrollCue, { y: 8, opacity: 0, duration: 0.28 * s }, 0.65 * s);
+  }
+}
+
+export function initPortfolioMotion(options?: { waitForIntro?: boolean }): void {
+  cleanupPortfolioMotion();
+  heroPlayed = false;
+
+  const waitForIntro = Boolean(options?.waitForIntro);
   const motionDisabled = isMotionDisabled();
   const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
@@ -123,7 +213,8 @@ export function initPortfolioMotion(): void {
         }
       };
 
-      if (!motionDisabled) startRoles();
+      startRolesRef = startRoles;
+      if (!motionDisabled && !waitForIntro) startRoles();
     }
   }
 
@@ -170,73 +261,12 @@ export function initPortfolioMotion(): void {
 
   try {
     ctx = gsap.context(() => {
-      // 2. Coordinated Hero Entrance (never hides the LCP portrait at opacity: 0)
+      // 2. Coordinated Hero Entrance (waits for intro video on eligible first visits)
       const hero = document.querySelector<HTMLElement>('[data-hero]');
-      if (hero && !returnedScrolled) {
-        const tl = gsap.timeline({
-          defaults: { ease: 'power3.out' },
-          onComplete: () => {
-            // Leave zero leftover inline opacity/transform locks after entrance completes
-            const doneEls = hero.querySelectorAll<HTMLElement>(
-              '[data-hero-ambient], [data-hero-avail], [data-hero-eyebrow], [data-char], [data-portrait-entrance], [data-hero-roles], [data-hero-intro], [data-hero-action], [data-scroll-cue]'
-            );
-            gsap.set(doneEls, { clearProps: 'opacity,transform' });
-          },
-        });
-
-        const ambient = hero.querySelector('[data-hero-ambient]');
-        const header = document.querySelector('[data-nav-shell]');
-        const avail = hero.querySelector('[data-hero-avail]');
-        const eyebrow = hero.querySelector('[data-hero-eyebrow]');
-        const chars = hero.querySelectorAll('[data-char]');
-        const portraitEntrance = hero.querySelector('[data-portrait-entrance]');
-        const roleBox = hero.querySelector('[data-hero-roles]');
-        const intro = hero.querySelector('[data-hero-intro]');
-        const actions = hero.querySelectorAll('[data-hero-action]');
-        const scrollCue = hero.querySelector('[data-scroll-cue]');
-
-        if (ambient) tl.from(ambient, { opacity: 0, duration: 0.5 }, 0);
-        if (header) tl.from(header, { y: -12, opacity: 0, duration: 0.42 }, 0);
-        if (avail) tl.from(avail, { y: 12, opacity: 0, duration: 0.38 }, 0.12);
-        if (eyebrow) tl.from(eyebrow, { y: 12, opacity: 0, duration: 0.38 }, 0.12);
-
-        if (chars.length) {
-          tl.from(
-            chars,
-            {
-              yPercent: 108,
-              opacity: 0,
-              duration: 0.5,
-              stagger: 0.032,
-              ease: 'power4.out',
-            },
-            0.22
-          );
-        }
-
-        // Portrait stays visible from frame 0 so LCP is never delayed
-        if (portraitEntrance) {
-          tl.from(
-            portraitEntrance,
-            {
-              y: 18,
-              scale: 0.97,
-              rotation: -1.6,
-              duration: 0.56,
-              ease: 'power3.out',
-            },
-            0
-          );
-        }
-
-        if (roleBox) tl.from(roleBox, { y: 14, opacity: 0, duration: 0.42 }, 0.5);
-        if (intro) tl.from(intro, { y: 14, opacity: 0, duration: 0.46 }, 0.58);
-        if (actions.length) {
-          tl.from(actions, { y: 12, opacity: 0, duration: 0.34, stagger: 0.055 }, 0.78);
-        }
-        if (scrollCue) {
-          tl.from(scrollCue, { y: 8, opacity: 0, duration: 0.32 }, 0.9);
-        }
+      if (hero && !returnedScrolled && !waitForIntro) {
+        playHeroEntrance('cinematic');
+      } else if (hero && returnedScrolled) {
+        heroPlayed = true;
       }
 
       // Gentle idle float on portrait wrapper (pauses cleanly when motion paused)

@@ -55,6 +55,7 @@ const MIME = {
   '.png': 'image/png',
   '.webp': 'image/webp',
   '.woff2': 'font/woff2',
+  '.mp4': 'video/mp4',
   '.txt': 'text/plain; charset=utf-8',
   '.xml': 'application/xml; charset=utf-8',
 };
@@ -165,6 +166,7 @@ try {
   page.on('pageerror', (e) => report.consoleErrors.push({ url: page.url(), text: String(e) }));
 
   await page.addInitScript(() => {
+    try { sessionStorage.setItem('jl-intro-seen', '1'); } catch {}
     document.addEventListener('securitypolicyviolation', (e) => {
       window.__cspEvents = window.__cspEvents || [];
       window.__cspEvents.push({ directive: e.effectiveDirective, blocked: e.blockedURI, source: e.sourceFile });
@@ -172,12 +174,18 @@ try {
   });
 
   // Visit ALL routes & test ClientRouter + theme + GlowCursor + Balatro under strict hashed CSP!
-  for (const r of ['/', '/projects/', '/projects/pipelineguard/', '/projects/clouddrift/', '/projects/evara-rag/', '/projects/eventgenie/', '/resume/']) {
+  for (const r of ['/', '/projects/', '/projects/pipelineguard/', '/projects/clouddrift/', '/projects/evara-rag/', '/projects/eventgenie/', '/resume/', '/message-sent/']) {
     await page.goto(baseUrl + r, { waitUntil: 'networkidle' });
     await page.waitForTimeout(300);
     const ev = await page.evaluate(() => window.__cspEvents || []);
     if (ev.length) report.cspViolations.push({ route: r, events: ev });
   }
+  await page.goto(baseUrl + '/message-sent/', { waitUntil: 'networkidle' });
+  report.contactFormTests.messageSentPage = await page.evaluate(() => ({
+    hasMarker: Boolean(document.querySelector('[data-contact-success-page="true"]')),
+    robotsMeta: document.querySelector('meta[name="robots"]')?.getAttribute('content'),
+    heading: document.querySelector('h1')?.textContent?.trim(),
+  }));
 
   // Return to home & inspect desktop hydration + SEO + Balatro + GlowCursor + theme toggle
   await page.goto(baseUrl + '/', { waitUntil: 'networkidle' });
@@ -308,6 +316,22 @@ try {
     msgStillPresent: (await page.inputValue('#cf-message')).length > 20,
   };
 
+  // Test 404 response (simulating Netlify deploy WITHOUT form detection) is rejected
+  await page.unroute(baseUrl + '/');
+  await page.route(baseUrl + '/', async (route) => {
+    if (route.request().method() === 'POST') {
+      await route.fulfill({ status: 404, contentType: 'text/html; charset=utf-8', body: '<!doctype html><html><body>Not found</body></html>' });
+    } else {
+      await route.continue();
+    }
+  });
+  await page.locator('[data-submit-btn]').click();
+  await page.waitForTimeout(300);
+  report.contactFormTests.serverError404 = {
+    alertVisible: !(await page.locator('[data-form-alert]').evaluate((el) => el.hidden)),
+    successHidden: await page.locator('[data-form-success]').evaluate((el) => el.hidden),
+  };
+
   // Test generic 200 OK fallback HTML (echoing portfolio form) is rejected, NOT treated as success
   await page.unroute(baseUrl + '/');
   await page.route(baseUrl + '/', async (route) => {
@@ -328,7 +352,8 @@ try {
     successHidden: await page.locator('[data-form-success]').evaluate((el) => el.hidden),
   };
 
-  // Test mocked confirmed 200 acceptance (verify exact encoded body & success animation)
+  // Test mocked confirmed 200 returning the real /message-sent/html page (verify exact encoded body & success animation)
+  const sentHtml = fs.readFileSync(path.join(DIST_DIR, 'message-sent', 'index.html'), 'utf-8');
   let capturedBody = '';
   let capturedCT = '';
   await page.unroute(baseUrl + '/');
@@ -336,7 +361,7 @@ try {
     if (route.request().method() === 'POST') {
       capturedBody = route.request().postData() || '';
       capturedCT = route.request().headers()['content-type'] || '';
-      await route.fulfill({ status: 200, contentType: 'text/html', body: 'ok' });
+      await route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: sentHtml });
     } else {
       await route.continue();
     }
@@ -353,6 +378,52 @@ try {
     parsedBody,
   };
 
+  // Test 303 redirect to /message-sent/ also succeeds, and test submitting from /projects/ and /projects/pipelineguard/
+  await page.unroute(baseUrl + '/');
+  await page.route(baseUrl + '/', async (route) => {
+    if (route.request().method() === 'POST') {
+      await route.fulfill({ status: 303, headers: { Location: '/message-sent/' } });
+    } else {
+      await route.continue();
+    }
+  });
+  const routeMatrix = {};
+  for (const r of ['/projects/', '/projects/pipelineguard/']) {
+    await page.goto(baseUrl + r, { waitUntil: 'networkidle' });
+    await page.locator('#contact').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(1300);
+    await page.fill('#cf-name', 'Test Sender');
+    await page.fill('#cf-email', 'sender@example.org');
+    await page.selectOption('#cf-reason', 'General enquiry');
+    await page.fill('#cf-message', 'Testing contact form submission from ' + r);
+    await page.locator('[data-submit-btn]').click();
+    await page.waitForTimeout(450);
+    routeMatrix[r] = {
+      successVisible: !(await page.locator('[data-form-success]').evaluate((el) => el.hidden)),
+      action: await page.locator('[data-contact-form]').getAttribute('action'),
+    };
+  }
+  report.contactFormTests.otherRoutes303 = routeMatrix;
+
+  // Return to homepage & re-populate for duplicate cooldown check
+  await page.goto(baseUrl + '/#contact', { waitUntil: 'networkidle' });
+  await page.waitForTimeout(1300);
+  await page.unroute(baseUrl + '/');
+  await page.route(baseUrl + '/', async (route) => {
+    if (route.request().method() === 'POST') {
+      await route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: sentHtml });
+    } else {
+      await route.continue();
+    }
+  });
+  await page.fill('#cf-name', 'Renée Müller-Köhler');
+  await page.fill('#cf-email', 'renee@example.org');
+  await page.fill('#cf-org', 'Example Labs');
+  await page.selectOption('#cf-reason', 'Internship opportunity');
+  await page.fill('#cf-message', 'Hello Jeevan, I saw your CloudDrift case study and would like to discuss a summer internship.');
+  await page.locator('[data-submit-btn]').click();
+  await page.waitForTimeout(350);
+
   // Reset form & verify duplicate cooldown triggers when re-submitting identical payload
   await page.locator('[data-form-reset]').click();
   await page.fill('#cf-name', 'Renée Müller-Köhler');
@@ -360,7 +431,6 @@ try {
   await page.fill('#cf-org', 'Example Labs');
   await page.selectOption('#cf-reason', 'Internship opportunity');
   await page.fill('#cf-message', 'Hello Jeevan, I saw your CloudDrift case study and would like to discuss a summer internship.');
-  const prevCount = capturedBody;
   await page.locator('[data-submit-btn]').click();
   await page.waitForTimeout(200);
   report.contactFormTests.duplicatePrevented = {

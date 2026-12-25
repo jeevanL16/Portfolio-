@@ -8,7 +8,10 @@ export default defineConfig({
   ...(siteUrl ? { site: siteUrl } : {}),
   output: 'static',
   trailingSlash: 'always',
-  integrations: [react(), ...(siteUrl ? [sitemap()] : [])],
+  integrations: [
+    react(),
+    ...(siteUrl ? [sitemap({ filter: (page) => !page.includes('/message-sent/') })] : []),
+  ],
   build: {
     inlineStylesheets: 'always',
   },

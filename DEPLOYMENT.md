@@ -27,7 +27,8 @@ This portfolio builds to static HTML, CSS, self-hosted WOFF2 fonts, SVG, and Web
   - SHA-256 hash-based `script-src` CSP (zero `'unsafe-inline'`, zero `'unsafe-eval'`)
   - `Strict-Transport-Security`, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`, `Cross-Origin-Resource-Policy`
   - Immutable `Cache-Control` for `/_astro/*`, SWR caching for `/images/*`, and revalidation for HTML
-- [src/components/ContactSection.astro](src/components/ContactSection.astro): Static Netlify Form (`name="contact"`, `data-netlify="true"`, `netlify-honeypot="bot-field"`, allowlisted reason options, client validation, and progressive-enhancement AJAX submission to `/`).
+- [src/components/ContactSection.astro](src/components/ContactSection.astro): Static Netlify Form (`name="contact"`, `data-netlify="true"`, `netlify-honeypot="bot-field"`, `action="/message-sent/"`, allowlisted reason options, client validation, and progressive-enhancement AJAX submission to `/`).
+- [src/pages/message-sent.astro](src/pages/message-sent.astro): Dedicated `noindex, nofollow` success page (`data-contact-success-page="true"`), excluded from `public/robots.txt` and `@astrojs/sitemap`. JavaScript visitors see the inline confirmation after the AJAX response matches `/message-sent/`; no-JS visitors land on `/message-sent/`.
 - Custom 404 handling via Astro's `dist/404.html`.
 
 ---
@@ -61,11 +62,12 @@ This portfolio builds to static HTML, CSS, self-hosted WOFF2 fonts, SVG, and Web
 ## Enable Netlify Forms & Email Notifications
 
 1. After the first deploy, open your site in Netlify → **Forms**.
-2. Confirm Netlify detected the **`contact`** form (if not automatically enabled, click **Enable form detection** and trigger a redeploy).
+2. Confirm Netlify detected the **`contact`** form (if not automatically enabled, click **Enable form detection** and trigger a redeploy). Without form detection enabled, Netlify rejects `POST /` with `404`.
 3. Go to **Forms → Notifications → Add notification → Email notification**:
    - **Event:** `New form submission`
    - **Email to notify:** `jeevanl.1604@gmail.com`
    - **Form:** `contact`
+   - **Important:** Open the verification message Netlify sends to `jeevanl.1604@gmail.com` and click **Confirm** — email notifications do not start until confirmed.
 4. Optional spam defense: Netlify Forms includes honeypot filtering (`bot-field`) and built-in Akismet spam filtering. If spam ever increases, enable reCAPTCHA or Cloudflare Turnstile in a future update.
 5. **Send a real test message** from the live HTTPS URL and verify it arrives in both Netlify → **Forms → contact** and `jeevanl.1604@gmail.com`.
 

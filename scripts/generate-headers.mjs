@@ -43,6 +43,7 @@ const csp = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data:",
   "font-src 'self'",
+  "media-src 'self'",
   "connect-src 'self'",
   "frame-src 'none'",
   "frame-ancestors 'none'",
@@ -66,6 +67,11 @@ const headersText = `/*
 
 /images/*
   Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
+/videos/*
+  Content-Type: video/mp4
+  Accept-Ranges: bytes
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 
 /favicon.svg
   Cache-Control: public, max-age=604800

@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /message-sent/
 # Add your Sitemap URL below once your production domain is configured:
 # Sitemap: https://your-domain.example/sitemap-index.xml

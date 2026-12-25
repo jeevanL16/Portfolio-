@@ -63,15 +63,24 @@ export default function GlowCursorController() {
         });
     };
 
-    // Load cursor WebGL2 shaders on first mouse/pen pointer interaction so initial paint stays instant
+    // Load cursor WebGL2 shaders only after any active intro finishes AND on first mouse/pen pointer move
     const onFirstPointer = (e) => {
       if (e.pointerType === 'touch') return;
+      if (document.documentElement.getAttribute('data-intro') === 'active') return;
       window.removeEventListener('pointermove', onFirstPointer);
       loadEffect();
     };
-    window.addEventListener('pointermove', onFirstPointer, { passive: true });
+    const armPointer = () => {
+      window.addEventListener('pointermove', onFirstPointer, { passive: true });
+    };
+    if (document.documentElement.getAttribute('data-intro') === 'active') {
+      window.addEventListener('jl-intro-complete', armPointer, { once: true });
+    } else {
+      armPointer();
+    }
     return () => {
       active = false;
+      window.removeEventListener('jl-intro-complete', armPointer);
       window.removeEventListener('pointermove', onFirstPointer);
     };
   }, [eligible, EffectComp, failed]);
