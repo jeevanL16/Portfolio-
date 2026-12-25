@@ -65,6 +65,7 @@ const personSchema = {
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
 
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={profile.name} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={ogImageUrl} />
@@ -79,7 +80,7 @@ const personSchema = {
 
     <ClientRouter />
 
-    <script is:inline type="application/ld+json" set:html={JSON.stringify(personSchema)} />
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(personSchema).replace(/</g, '\\u003c')} />
 
     <!-- Default to obsidian dark; sync saved theme & motion preference from first paint -->
     <script is:inline>
@@ -106,7 +107,7 @@ const personSchema = {
     </script>
   </head>
   <body>
-    <GlowCursorController client:load transition:persist="glow-cursor" />
+    <GlowCursorController client:media="(hover: hover) and (pointer: fine)" transition:persist="glow-cursor" />
     <a class="skip-link" href="#main-content">Skip to main content</a>
     <Header activeNav={activeNav} />
     <main id="main-content" tabindex="-1">
@@ -116,16 +117,65 @@ const personSchema = {
 
     <script>
       import { initPortfolioMotion, cleanupPortfolioMotion } from '../scripts/motion';
-      import { initBalatro, cleanupBalatro } from '../scripts/balatro';
+
+      let balatroMod: typeof import('../scripts/balatro') | null = null;
+      let balatroTimer: number | null = null;
+      let balatroIdle: number | null = null;
 
       document.addEventListener('astro:before-swap', () => {
+        if (balatroTimer !== null) {
+          window.clearTimeout(balatroTimer);
+          balatroTimer = null;
+        }
+        if (balatroIdle !== null && typeof window.cancelIdleCallback === 'function') {
+          window.cancelIdleCallback(balatroIdle);
+          balatroIdle = null;
+        }
         cleanupPortfolioMotion();
-        cleanupBalatro();
+        balatroMod?.cleanupBalatro();
       });
 
       document.addEventListener('astro:page-load', () => {
         initPortfolioMotion();
-        initBalatro();
+        // Only load and compile WebGL2 Balatro on desktop fine-pointer devices without saveData
+        const canRunBalatro = () => {
+          if (!document.querySelector('[data-balatro]')) return false;
+          if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return false;
+          if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+          const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+          return !conn?.saveData;
+        };
+        if (!canRunBalatro()) return;
+
+        const bootBalatro = () => {
+          balatroIdle = null;
+          balatroTimer = null;
+          if (!canRunBalatro()) return;
+          if (balatroMod) {
+            balatroMod.initBalatro();
+          } else {
+            import('../scripts/balatro')
+              .then((mod) => {
+                balatroMod = mod;
+                if (canRunBalatro()) mod.initBalatro();
+              })
+              .catch(() => {});
+          }
+        };
+
+        const queueIdle = () => {
+          if (typeof window.requestIdleCallback === 'function') {
+            balatroIdle = window.requestIdleCallback(bootBalatro, { timeout: 1000 });
+          } else {
+            balatroTimer = setTimeout(bootBalatro, 250) as unknown as number;
+          }
+        };
+
+        if (document.readyState === 'complete') {
+          queueIdle();
+        } else {
+          window.addEventListener('load', queueIdle, { once: true });
+        }
       });
     </script>
   </body>

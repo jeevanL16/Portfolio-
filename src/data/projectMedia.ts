@@ -2,153 +2,139 @@ export interface ProjectScreenshot {
   src: string;
   alt: string;
   caption: string;
-  badge: string;
-  isPlaceholder?: boolean;
+  badge?: string;
 }
 
 export interface ProjectMediaSet {
   cover: ProjectScreenshot;
   gallery: ProjectScreenshot[];
   browserLabel: string;
-  isPlaceholderCover?: boolean;
 }
 
 export const projectMedia: Record<string, ProjectMediaSet> = {
   pipelineguard: {
-    browserLabel: 'PipelineGuard · Gatehouse Console',
+    browserLabel: 'PipelineGuard — Gatehouse',
     cover: {
       src: '/images/projects/pipelineguard/cover.webp',
-      alt: 'PipelineGuard Gatehouse dark overview console showing synthetic repositories pipe-vuln-repo and pipe-clean-repo with PG-WF-001 finding.',
-      caption: 'Overview console — synthetic fixture repositories highlighting PG-WF-001 critical workflow injection.',
-      badge: 'Real capture · Synthetic fixture',
+      alt: 'PipelineGuard overview screen displaying sample repositories pipe-vuln-repo and pipe-clean-repo with a critical workflow finding.',
+      caption: 'Overview screen using sample repositories, highlighting a critical workflow finding (PG-WF-001).',
     },
     gallery: [
       {
         src: '/images/projects/pipelineguard/cover.webp',
-        alt: 'PipelineGuard Gatehouse overview console showing open findings, pipeline gates, and top rules.',
-        caption: 'Overview — ranked attention queue and pipeline pass/block status.',
-        badge: 'Synthetic fixture',
+        alt: 'PipelineGuard overview console showing open findings, pipeline status, and top rules.',
+        caption: 'Overview — open findings, pass/block checks, and priority queue (sample data).',
       },
       {
         src: '/images/projects/pipelineguard/dashboard.webp',
-        alt: 'PipelineGuard Findings table listing severity, risk score, pipeline source, and status filters.',
-        caption: 'Findings — filterable triage table across workflow, secret, and artifact detections.',
-        badge: 'Synthetic fixture',
+        alt: 'PipelineGuard findings triage table with severity, risk score, source module, and filters.',
+        caption: 'Findings table — filterable review across workflow, secret, and artifact checks (sample data).',
+      },
+      {
+        src: '/images/projects/pipelineguard/incidents.webp',
+        alt: 'PipelineGuard active high-severity incidents view showing critical and high alerts.',
+        caption: 'Incidents view — active high-severity alerts awaiting sign-off (sample data).',
       },
       {
         src: '/images/projects/pipelineguard/features.webp',
-        alt: 'PipelineGuard Workflows rule catalog listing PG-WF-001 through PG-WF-008 mapped to CWEs and remediation steps.',
-        caption: 'Workflows rule catalog — CWE-mapped rules (PG-WF-001–023) with remediation guidance.',
-        badge: 'Synthetic fixture',
+        alt: 'PipelineGuard workflow rule catalog listing PG-WF-001 through PG-WF-008 with CWEs and fix guidance.',
+        caption: 'Workflow rules — CWE-mapped rules (PG-WF-001–023) with remediation steps.',
       },
       {
         src: '/images/projects/pipelineguard/architecture.webp',
-        alt: 'PipelineGuard 6-gate architecture diagram from Sources, Parse, Detect, Score, Record, to Act.',
-        caption: 'Architecture reference — Sources, Parse, Detect, Score, Record, and Act gates.',
-        badge: 'Project architecture',
+        alt: 'PipelineGuard pipeline architecture diagram showing Sources, Parse, Detect, Score, Record, and Act.',
+        caption: 'Six-stage pipeline diagram from repository sources through reporting and gates.',
       },
     ],
   },
   clouddrift: {
-    browserLabel: 'CloudDrift · Security Console',
+    browserLabel: 'CloudDrift — Console',
     cover: {
       src: '/images/projects/clouddrift/cover.webp',
-      alt: 'CloudDrift Security Overview console displaying DEMO/FIXTURE badge, observed resource relationships map, and severity counts.',
-      caption: 'Security Overview — offline fixture scan showing monitored resources, drift count, and coverage.',
-      badge: 'Real capture · DEMO / FIXTURE',
+      alt: 'CloudDrift security overview screen with offline sample data showing resource relationships and severity breakdown.',
+      caption: 'Security overview — offline sample scan showing monitored inventory, drift count, and coverage.',
     },
     gallery: [
       {
         src: '/images/projects/clouddrift/cover.webp',
-        alt: 'CloudDrift Security Overview with resource relationship map and finding severity breakdown.',
-        caption: 'Security Overview — monitored inventory, open findings, and segment coverage.',
-        badge: 'DEMO / FIXTURE',
+        alt: 'CloudDrift security overview with resource map and severity counts.',
+        caption: 'Security overview — resource inventory, open findings, and scan coverage (sample data).',
       },
       {
         src: '/images/projects/clouddrift/dashboard.webp',
-        alt: 'CloudDrift side-by-side baseline comparison showing an unexpected IPv6 SSH ingress rule.',
-        caption: 'Configuration Drift — side-by-side approved baseline vs. observed diff with redacted fields.',
-        badge: 'DEMO / FIXTURE',
+        alt: 'CloudDrift side-by-side security group comparison highlighting an unexpected SSH rule.',
+        caption: 'Configuration drift — side-by-side approved baseline versus observed security group rule.',
+      },
+      {
+        src: '/images/projects/clouddrift/iam-policy-comparison.webp',
+        alt: 'CloudDrift IAM policy comparison showing an added inline Allow iam:ListRoles policy.',
+        caption: 'IAM policy diff — highlights the exact added inline policy lines next to the baseline.',
       },
       {
         src: '/images/projects/clouddrift/features.webp',
-        alt: 'CloudDrift CloudTrail Investigation screen matching AuthorizeSecurityGroupIngress event and lifecycle timeline.',
-        caption: 'CloudTrail Investigation — correlated event details, matching reasons, and confidence.',
-        badge: 'DEMO / FIXTURE',
+        alt: 'CloudDrift CloudTrail investigation screen matching an AuthorizeSecurityGroupIngress event.',
+        caption: 'CloudTrail investigation — correlated management event details and confidence level.',
+      },
+      {
+        src: '/images/projects/clouddrift/evidence-center.webp',
+        alt: 'CloudDrift evidence and reports screen with JSON and Markdown export options.',
+        caption: 'Evidence and reports — downloadable JSON/Markdown bundles with checksum verification.',
       },
       {
         src: '/images/projects/clouddrift/architecture.webp',
-        alt: 'CloudDrift Resource Map showing observed topology across Global IAM and eu-west-2 security group.',
-        caption: 'Resource Map — observed topology linking IAM policies, security groups, and VPC context.',
-        badge: 'DEMO / FIXTURE',
+        alt: 'CloudDrift resource map showing relationships across Global IAM and an EC2 security group.',
+        caption: 'Resource map — topology connecting Global IAM policies and regional security groups.',
       },
     ],
   },
   'evara-rag': {
-    browserLabel: 'EVARA-RAG · Security Copilot',
+    browserLabel: 'EVARA — Security Copilot',
     cover: {
       src: '/images/projects/evara-rag/cover.webp',
-      alt: 'EVARA-RAG Security Copilot workspace analyzing a sample vulnerability scan report with inline page citations.',
-      caption: 'Security Copilot mode — analyzing a sample vulnerability report with inline [filename | Page N] citations.',
-      badge: 'Real capture · Local demo',
+      alt: 'EVARA Security Copilot mode answering questions from a sample vulnerability scan report with inline page citations.',
+      caption: 'Security Copilot mode — structured findings from a sample scan report with inline page numbers.',
     },
     gallery: [
       {
         src: '/images/projects/evara-rag/cover.webp',
-        alt: 'EVARA-RAG Security Copilot workspace analyzing sample vulnerability scan findings.',
-        caption: 'Security Copilot mode — structured asset-centric findings with inline page citations.',
-        badge: 'Local demo',
+        alt: 'EVARA Security Copilot workspace analyzing a sample vulnerability report.',
+        caption: 'Security Copilot — asset, severity, finding, and evidence with page references.',
       },
       {
         src: '/images/projects/evara-rag/dashboard.webp',
-        alt: 'EVARA-RAG Normal Mode active document synthesis workspace showing indexed records and API credit ledger.',
-        caption: 'Normal RAG mode — multi-document indexing, timeline synthesis, and token budget ledger.',
-        badge: 'Local demo',
+        alt: 'EVARA normal document Q&A mode showing indexed files and token usage.',
+        caption: 'Document Q&A mode — multi-file synthesis, indexed list, and token usage tracker.',
       },
       {
         src: '/images/projects/evara-rag/features.webp',
-        alt: 'EVARA-RAG empty workspace showing drag-and-drop file indexer and prompt blueprint shortcuts.',
-        caption: 'Document workspace — drag-and-drop uploader and reusable prompt blueprints.',
-        badge: 'Local demo',
+        alt: 'EVARA upload workspace showing drag-and-drop file input and starter prompts.',
+        caption: 'Upload workspace — drag-and-drop indexing and quick prompt shortcuts.',
       },
     ],
   },
   eventgenie: {
-    browserLabel: 'EventGenie · Screenshot Pending',
-    isPlaceholderCover: true,
+    browserLabel: 'EventGenie — Live App',
     cover: {
       src: '/images/projects/eventgenie/cover.webp',
-      alt: 'Development placeholder for EventGenie — real screenshot not yet captured because the public repository has no PNG/WebP screenshots and the live Streamlit Cloud container timed out waking up.',
-      caption: 'Development placeholder (1280×800) — replace with real EventGenie captures once available.',
-      badge: 'Placeholder · Screenshot needed',
-      isPlaceholder: true,
+      alt: 'EventGenie landing screen displaying Plan Your Perfect Event with AI, language count, and planning buttons.',
+      caption: 'Landing screen from the deployed Streamlit app supporting six languages and three event types.',
     },
     gallery: [
       {
         src: '/images/projects/eventgenie/cover.webp',
-        alt: 'EventGenie placeholder listing required screenshot filenames cover.webp, dashboard.webp, and features.webp.',
-        caption: 'Development placeholder — supply real captures at public/images/projects/eventgenie/.',
-        badge: 'Placeholder',
-        isPlaceholder: true,
+        alt: 'EventGenie landing page with Start Planning and See a sample plan buttons.',
+        caption: 'Home screen — entry points to build a custom plan or open a sample event.',
+      },
+      {
+        src: '/images/projects/eventgenie/sample-plan.webp',
+        alt: 'EventGenie planner form and sample wedding budget breakdown showing Benchmark Fallback active.',
+        caption: 'Planner and sample plan — budget breakdown table showing the benchmark fallback working gracefully.',
+      },
+      {
+        src: '/images/projects/eventgenie/how-it-works.webp',
+        alt: 'EventGenie event type cards and three-step How It Works overview.',
+        caption: 'Event types and workflow — wedding, birthday, and community event starters.',
       },
     ],
   },
 };
-
-export const missingProjectScreenshots = [
-  {
-    project: 'EventGenie',
-    reason: 'No PNG/WebP screenshots exist in jeevanL16/eventgenie, and the live Streamlit Cloud free-tier app timed out waking up during automated capture.',
-    files: [
-      'public/images/projects/eventgenie/cover.webp (1280×800, 16:10)',
-      'public/images/projects/eventgenie/dashboard.webp (1280×800, 16:10)',
-      'public/images/projects/eventgenie/features.webp (1280×800, 16:10)',
-      'public/images/projects/eventgenie/architecture.webp (1280×800, 16:10, optional)',
-    ],
-  },
-  {
-    project: 'EVARA-RAG (optional upgrade)',
-    reason: 'Three real local captures exist and are already integrated; an optional fourth diagram image is not present in the repo.',
-    files: ['public/images/projects/evara-rag/architecture.webp (1280×800, 16:10, optional)'],
-  },
-];

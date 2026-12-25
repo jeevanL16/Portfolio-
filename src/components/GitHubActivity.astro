@@ -9,8 +9,8 @@ const shortRepoName = (name: string) =>
 <section class="gh-section section-divider" aria-labelledby="github-heading">
   <div class="gh-head" data-reveal-heading>
     <div>
-      <p class="section-eyebrow">Activity</p>
-      <h2 id="github-heading" class="gh-title">GitHub snapshot</h2>
+      <p class="section-eyebrow">GitHub</p>
+      <h2 id="github-heading" class="gh-title">Recent activity</h2>
     </div>
     <a
       class="link-arrow"
@@ -23,7 +23,7 @@ const shortRepoName = (name: string) =>
   </div>
 
   <p class="gh-summary">
-    Static snapshot fetched {githubData.fetchedAt} from GitHub’s public API — {githubData.publicRepos} public original repositories ({githubData.forkedRepos} forks), led by {githubData.languages.slice(0, 2).map((l) => `${l.name} (${l.share}%)`).join(' and ')}.
+    Last synced {githubData.fetchedAt} from GitHub — {githubData.publicRepos} public repositories, written mostly in {githubData.languages.slice(0, 2).map((l) => `${l.name} (${l.share}%)`).join(' and ')}.
   </p>
 
   <ul class="gh-list">

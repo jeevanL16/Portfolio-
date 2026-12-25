@@ -3,52 +3,48 @@ slug: eventgenie
 order: 4
 indexLabel: "04"
 title: EventGenie
-shortTag: GenAI failover · Hypothesis · Live web app
+shortTag: Making event planning a little easier.
 category: AI & RAG
 featuredTier: selected
-summary: A live multilingual planning app that separates creative LLM ideation from deterministic budget and schedule math, backed by multi-provider failover, SHA-256 SQLite caching, and 182 automated tests.
-openingQuestion: How do you ship a reliable LLM web app on free-tier APIs without trusting the model with arithmetic?
-projectType: Original solo hackathon build
-role: Sole author
+summary: EventGenie helps users plan events by organising budgets, schedules and planning details in one place. I built it to support six languages and keep practical tasks like budget math accurate even when free AI APIs hit rate limits.
+openingQuestion: How do you build a helpful planning app when AI models make math mistakes?
+projectType: Solo hackathon project
+role: Designed, built, tested, and deployed
 timeframe: Oct – Nov 2026
 stack:
-  - Python 3.11+
+  - Python
   - Streamlit
-  - Pydantic v2
   - SQLite
-  - Groq
-  - Google Gemini
-  - Ollama
+  - Groq & Gemini
   - Hypothesis
 repoUrl: https://github.com/jeevanL16/eventgenie
 repoLabel: jeevanL16/eventgenie
 liveUrl: https://eventgenie-wmmqmbsrg82sl7nacr8az3.streamlit.app/
-liveLabel: Open live Streamlit app
+liveLabel: Open live app
 homeVisual: eventgenie
-ctaLabel: Read the EventGenie case study
+ctaLabel: View project
 highlights:
-  - Multi-provider cascade (Groq → Gemini → Ollama → deterministic benchmark fallback)
-  - Exact penny-rounding budget reconciliation and clamped backward date scheduling in pure Python
-  - SHA-256 keyed SQLite response cache and sliding-window rate limiting
-  - Six supported languages (English, Hindi, Kannada, Telugu, Tamil, Marathi) with key-parity tests
+  - Separates creative suggestions from exact budget rounding and calendar date math in Python
+  - Falls back across Groq, Gemini, local Ollama, and built-in benchmark plans when rate limits happen
+  - Caches repeat queries locally in SQLite and supports English, Hindi, Kannada, Telugu, Tamil, and Marathi
 keyFacts:
   - label: Automated tests
     value: 182 passing
-    note: 90% core coverage with CI verification workflow
-  - label: Property testing
+    note: 90% core code coverage running on GitHub Actions
+  - label: Property tests
     value: 200+ runs / tool
-    note: Hypothesis invariants for exact 100.0% sum and valid date bounds
-  - label: Localization
-    value: 6 languages
-    note: Indic translation pipeline marked Beta with script-ratio checks
+    note: Hypothesis verifies budget totals always add up to 100% and dates stay before the event
+  - label: Languages
+    value: 6 supported
+    note: English plus Hindi, Kannada, Telugu, Tamil, and Marathi (regional phrasing marked Beta)
   - label: Accessibility
     value: WCAG AA checks
-    note: Contrast matrix and semantic table outputs tested automatically
+    note: Semantic tables and readable text tags tested automatically
 evidenceLinkTargets:
   architecture: true
   verification: true
-seoTitle: EventGenie Case Study | Jeevan L
-seoDescription: Engineering EventGenie with multi-provider LLM failover, deterministic budget and date tools, SQLite caching, and 182 automated tests.
+seoTitle: EventGenie — Jeevan L
+seoDescription: Multilingual event planning web app built with Python, Streamlit, SQLite caching, multi-provider AI fallback, and 182 automated tests.
 ---
 
-Free-tier LLM APIs rate-limit unexpectedly, and language models routinely make small rounding errors in budgets or emit task dates past the deadline. EventGenie treats the model as an untrusted proposal engine and hands every number and calendar date to deterministic, property-tested Python tools.
+AI assistants are good at brainstorming themes and vendor ideas, but they often make rounding errors in budgets or schedule tasks after the event date itself. Free-tier APIs also hit rate limits right when someone tries to use the app.

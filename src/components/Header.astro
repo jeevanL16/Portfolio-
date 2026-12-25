@@ -417,9 +417,9 @@ const links = [
     const motionLabel = document.querySelector<HTMLElement>('[data-motion-label]');
 
     const onScroll = () => shell?.classList.toggle('is-scrolled', window.scrollY > 28);
-    onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     navCleanup.push(() => window.removeEventListener('scroll', onScroll));
+    requestAnimationFrame(onScroll);
 
     // Motion pause/resume toggle (remembers user choice & respects system reduced motion)
     const reduceMq = window.matchMedia('(prefers-reduced-motion: reduce)');

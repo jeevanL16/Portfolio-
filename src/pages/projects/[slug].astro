@@ -11,29 +11,25 @@ import { projectMedia } from '../../data/projectMedia';
 
 export async function getStaticPaths() {
   const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
-  const ordered = [
-    ...projects.filter((p) => p.data.slug === 'pipelineguard'),
-    ...projects.filter((p) => p.data.slug === 'clouddrift'),
-    ...projects.filter((p) => !['pipelineguard', 'clouddrift'].includes(p.data.slug)),
-  ];
-  return ordered.map((project, idx) => ({
+  return projects.map((project, idx) => ({
     params: { slug: project.data.slug },
     props: {
       project,
-      nextProject: ordered[(idx + 1) % ordered.length],
+      prevProject: projects[(idx - 1 + projects.length) % projects.length],
+      nextProject: projects[(idx + 1) % projects.length],
     },
   }));
 }
 
-const { project, nextProject } = Astro.props;
+const { project, prevProject, nextProject } = Astro.props;
 const { Content } = await render(project);
 const detail = caseStudyDetails[project.data.slug];
 const media = projectMedia[project.data.slug];
 
 const statusLabel: Record<'verified' | 'simulation' | 'pending', string> = {
-  verified: 'Verified',
-  simulation: 'Offline / Lab',
-  pending: 'Pending',
+  verified: 'Passed',
+  simulation: 'Sample / Lab',
+  pending: 'Planned',
 };
 ---
 
@@ -42,52 +38,57 @@ const statusLabel: Record<'verified' | 'simulation' | 'pending', string> = {
   description={project.data.seoDescription}
   activeNav="projects"
 >
+  <!-- Subtle reading progress bar -->
+  <div class="read-progress" aria-hidden="true">
+    <div class="read-progress-bar" data-read-progress></div>
+  </div>
+
   <article class="case-article">
+    <!-- 01. Project Introduction -->
     <header class="case-header">
       <div class="container">
-        <a class="link-arrow back-link" href="/projects/">← All projects</a>
+        <a class="link-arrow back-link" href="/projects/">← Back to projects</a>
 
         <p class="case-kicker mono">{project.data.category} · {project.data.timeframe}</p>
         <h1 class="case-h1">{project.data.title}</h1>
+        {project.data.shortTag && <p class="case-tagline">{project.data.shortTag}</p>}
         <p class="case-summary prose-measure">{project.data.summary}</p>
 
         <dl class="case-meta-grid">
           <div>
-            <dt>Project type</dt>
+            <dt>Type</dt>
             <dd>{project.data.projectType}</dd>
           </div>
           <div>
-            <dt>Personal contribution</dt>
+            <dt>My role</dt>
             <dd>{project.data.role}</dd>
           </div>
           <div>
-            <dt>Stack</dt>
-            <dd>{project.data.stack.join(' · ')}</dd>
+            <dt>Timeline</dt>
+            <dd>{project.data.timeframe}</dd>
           </div>
         </dl>
 
         <div class="case-cta-row">
           {project.data.repoUrl && (
-            <a class="btn-primary" href={project.data.repoUrl} target="_blank" rel="noopener noreferrer" data-magnetic>
-              View source on GitHub ↗
+            <a class="btn-primary" href={project.data.repoUrl} target="_blank" rel="noopener noreferrer">
+              View on GitHub ↗
             </a>
           )}
           {project.data.liveUrl && (
-            <a class="btn-secondary" href={project.data.liveUrl} target="_blank" rel="noopener noreferrer" data-magnetic>
-              {project.data.liveLabel ?? 'Open live demo'} ↗
+            <a class="btn-secondary" href={project.data.liveUrl} target="_blank" rel="noopener noreferrer">
+              {project.data.liveLabel ?? 'Open live app'} ↗
             </a>
           )}
-          <a class="link-arrow" href="#verification">
-            Verified results <span class="arrow" aria-hidden="true">↓</span>
+          <a class="link-arrow" href="#results">
+            Tests &amp; results <span class="arrow" aria-hidden="true">↓</span>
           </a>
         </div>
 
-        <!-- Hero real screenshot frame -->
         <figure class="case-hero-frame">
           <div class="hero-browser-bar" aria-hidden="true">
             <span class="dots"><i></i><i></i><i></i></span>
             <span class="bar-name mono">{media.browserLabel}</span>
-            <span class="bar-tag mono">{media.cover.badge}</span>
           </div>
           <img
             src={media.cover.src}
@@ -113,51 +114,97 @@ const statusLabel: Record<'verified' | 'simulation' | 'pending', string> = {
       </div>
     </header>
 
-    <!-- Problem & Context -->
+    <!-- 02. The Problem -->
     <section class="case-section section-divider">
       <div class="container split-grid">
         <div class="split-head" data-reveal-heading>
-          <p class="section-eyebrow">Context</p>
-          <h2>{project.data.openingQuestion ?? 'Why this problem matters'}</h2>
+          <p class="section-eyebrow">The problem</p>
+          <h2>{project.data.openingQuestion ?? 'Why this matters'}</h2>
         </div>
         <div class="split-body prose-stack">
           <Content />
           {detail.problemParagraphs.map((para) => <p>{para}</p>)}
-          <p class="motivation-callout">
-            <strong>Motivation:</strong> {detail.motivation}
-          </p>
+          <p class="motivation-callout">{detail.motivation}</p>
         </div>
       </div>
     </section>
 
-    <!-- Real Screenshot Gallery -->
+    <!-- 03. What I Built & Contribution -->
+    <section class="case-section section-divider">
+      <div class="container split-grid">
+        <div class="split-head" data-reveal-heading>
+          <p class="section-eyebrow">My contribution</p>
+          <h2>{detail.contributionHeading}</h2>
+        </div>
+        <div class="split-body prose-stack">
+          <ul class="clean-bullets">
+            {detail.contributionItems.map((item) => <li>{item}</li>)}
+          </ul>
+          {detail.teamScopeItems && (
+            <div class="team-scope-box">
+              <p class="box-kicker">Shared team scope</p>
+              <ul class="clean-bullets">
+                {detail.teamScopeItems.map((item) => <li>{item}</li>)}
+              </ul>
+            </div>
+          )}
+          {project.data.teamNote && <p class="team-note">{project.data.teamNote}</p>}
+          <h3 class="inline-h3">How it fits together</h3>
+          {detail.solutionParagraphs.map((para) => <p>{para}</p>)}
+        </div>
+      </div>
+    </section>
+
+    <!-- 04. Application Walkthrough (side-by-side real screenshots & explanations) -->
+    {detail.walkthrough.length > 0 && (
+      <section class="case-section section-divider">
+        <div class="container">
+          <div class="sec-head" data-reveal-heading>
+            <p class="section-eyebrow">Walkthrough</p>
+            <h2 class="sub-h2">Inside the application</h2>
+          </div>
+          <div class="walkthrough-list">
+            {detail.walkthrough.map((step, i) => (
+              <div class:list={['walk-row', { 'is-flipped': i % 2 === 1 }]} data-reveal-project>
+                <div class="walk-img-wrap">
+                  <img
+                    src={step.imageSrc}
+                    alt={step.imageAlt}
+                    width="1280"
+                    height="800"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </div>
+                <div class="walk-copy">
+                  <span class="walk-num mono">0{i + 1}</span>
+                  <h3>{step.heading}</h3>
+                  <p>{step.text}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    )}
+
+    <!-- 05. Interactive Screenshot Gallery -->
     <section class="case-section section-divider">
       <div class="container">
         <div class="sec-head" data-reveal-heading>
-          <p class="section-eyebrow">Screenshots</p>
-          <h2 class="sub-h2">
-            {media.isPlaceholderCover ? 'Pending real captures' : 'Application screenshots & gallery'}
-          </h2>
-          <p class="section-subtitle">
-            {media.isPlaceholderCover
-              ? 'No public PNG/WebP screenshots exist in this repository yet. Replace the placeholder files listed in README.md with 1280×800 captures.'
-              : 'All captures below come directly from the public GitHub repository using synthetic or local demo datasets. Click any frame for fullscreen preview.'}
-          </p>
+          <p class="section-eyebrow">Gallery</p>
+          <h2 class="sub-h2">Screenshots</h2>
         </div>
         <BrowserFrameGallery items={media.gallery} galleryId={`gal-${project.data.slug}`} />
       </div>
     </section>
 
-    <!-- Interactive Explorer / CloudDrift Simulator -->
-    <section id="investigation" class="case-section section-divider">
+    <!-- 06. How It Works (+ CloudDrift sample comparison) -->
+    <section id="how-it-works" class="case-section section-divider">
       <div class="container visual-stack">
         <div data-reveal-heading>
-          <p class="section-eyebrow">Interactive walkthrough</p>
-          <h2 class="sub-h2">
-            {project.data.slug === 'clouddrift'
-              ? 'Try a sample configuration change'
-              : 'System architecture explorer'}
-          </h2>
+          <p class="section-eyebrow">How it works</p>
+          <h2 class="sub-h2">Step-by-step flow</h2>
         </div>
 
         {project.data.slug === 'clouddrift' && (
@@ -178,38 +225,12 @@ const statusLabel: Record<'verified' | 'simulation' | 'pending', string> = {
       </div>
     </section>
 
-    <!-- Contribution & Solution -->
-    <section id="workflow-engine" class="case-section section-divider">
-      <div class="container split-grid">
-        <div class="split-head" data-reveal-heading>
-          <p class="section-eyebrow">Ownership</p>
-          <h2>{detail.contributionHeading}</h2>
-        </div>
-        <div class="split-body prose-stack">
-          <ul class="clean-bullets">
-            {detail.contributionItems.map((item) => <li>{item}</li>)}
-          </ul>
-          {detail.teamScopeItems && (
-            <div class="team-scope-box">
-              <p class="box-kicker">Team scope (credited separately)</p>
-              <ul class="clean-bullets">
-                {detail.teamScopeItems.map((item) => <li>{item}</li>)}
-              </ul>
-            </div>
-          )}
-          {project.data.teamNote && <p class="team-note">{project.data.teamNote}</p>}
-          <h3 class="inline-h3">How the solution works</h3>
-          {detail.solutionParagraphs.map((para) => <p>{para}</p>)}
-        </div>
-      </div>
-    </section>
-
-    <!-- Engineering Decisions -->
+    <!-- 07. Challenges & Decisions -->
     <section class="case-section section-divider">
       <div class="container">
         <div class="sec-head" data-reveal-heading>
-          <p class="section-eyebrow">Trade-offs</p>
-          <h2 class="sub-h2">Key engineering decisions</h2>
+          <p class="section-eyebrow">Decisions</p>
+          <h2 class="sub-h2">Challenges and trade-offs</h2>
         </div>
         <ol class="decisions-list">
           {detail.decisions.map((item, idx) => (
@@ -217,7 +238,7 @@ const statusLabel: Record<'verified' | 'simulation' | 'pending', string> = {
               <span class="decision-idx mono">0{idx + 1}</span>
               <h3 class="decision-title">{item.title}</h3>
               <div class="decision-body">
-                <p><strong>Decision:</strong> {item.decision}</p>
+                <p><strong>Choice:</strong> {item.decision}</p>
                 <p class="tradeoff-text"><strong>Trade-off:</strong> {item.tradeoff}</p>
               </div>
             </li>
@@ -226,26 +247,30 @@ const statusLabel: Record<'verified' | 'simulation' | 'pending', string> = {
       </div>
     </section>
 
-    <!-- Security Considerations -->
+    <!-- 08. Grouped Technology Stack -->
     <section class="case-section section-divider">
-      <div class="container split-grid">
-        <div class="split-head" data-reveal-heading>
-          <p class="section-eyebrow">Security</p>
-          <h2>Defensive considerations</h2>
+      <div class="container">
+        <div class="sec-head" data-reveal-heading>
+          <p class="section-eyebrow">Stack</p>
+          <h2 class="sub-h2">Tools used</h2>
         </div>
-        <div class="split-body">
-          <ul class="clean-bullets">
-            {detail.securityNotes.map((note) => <li>{note}</li>)}
-          </ul>
+        <div class="stack-grid">
+          {detail.stackGroups.map((g) => (
+            <div class="stack-item" data-reveal-cert>
+              <p class="stack-label mono">{g.group}</p>
+              <p class="stack-tools">{g.tools}</p>
+              <p class="stack-note">{g.note}</p>
+            </div>
+          ))}
         </div>
       </div>
     </section>
 
-    <!-- Verification Results -->
-    <section id="verification" class="case-section section-divider">
+    <!-- 09. Testing, Security & Results -->
+    <section id="results" class="case-section section-divider">
       <div class="container">
         <div class="sec-head" data-reveal-heading>
-          <p class="section-eyebrow">Evidence</p>
+          <p class="section-eyebrow">Testing</p>
           <h2 class="sub-h2">{detail.verificationTitle}</h2>
         </div>
         <div class="table-scroll">
@@ -254,8 +279,8 @@ const statusLabel: Record<'verified' | 'simulation' | 'pending', string> = {
               <tr>
                 <th scope="col">Check</th>
                 <th scope="col">Scope</th>
-                <th scope="col">Observed result</th>
-                <th scope="col">Status</th>
+                <th scope="col">Result</th>
+                <th scope="col">State</th>
               </tr>
             </thead>
             <tbody>
@@ -274,21 +299,28 @@ const statusLabel: Record<'verified' | 'simulation' | 'pending', string> = {
             </tbody>
           </table>
         </div>
+
+        <div class="sec-notes-block">
+          <h3 class="inline-h3">Safety &amp; privacy notes</h3>
+          <ul class="clean-bullets">
+            {detail.securityNotes.map((note) => <li>{note}</li>)}
+          </ul>
+        </div>
       </div>
     </section>
 
-    <!-- Limitations & Future Work -->
+    <!-- 10. Limitations & Future Improvements -->
     <section class="case-section section-divider">
       <div class="container two-col-notes">
         <div>
-          <p class="section-eyebrow">Boundaries</p>
-          <h2 class="notes-h2">Limitations</h2>
+          <p class="section-eyebrow">Scope</p>
+          <h2 class="notes-h2">Current limitations</h2>
           <ul class="clean-bullets">
             {detail.limitations.map((item) => <li>{item}</li>)}
           </ul>
         </div>
         <div>
-          <p class="section-eyebrow">Roadmap</p>
+          <p class="section-eyebrow">Next</p>
           <h2 class="notes-h2">Future improvements</h2>
           <ul class="clean-bullets">
             {detail.futureWork.map((item) => <li>{item}</li>)}
@@ -297,16 +329,18 @@ const statusLabel: Record<'verified' | 'simulation' | 'pending', string> = {
       </div>
     </section>
 
-    <nav class="next-project section-divider" aria-label="Next case study">
+    <!-- 11. Previous & Next Project -->
+    <nav class="next-project section-divider" aria-label="More projects">
       <div class="container next-inner">
-        <div>
-          <p class="section-eyebrow">Next project</p>
-          <a class="next-link" href={`/projects/${nextProject.data.slug}/`}>
-            <span class="next-title">{nextProject.data.title}</span>
-            <span class="next-arrow" aria-hidden="true">→</span>
-          </a>
-        </div>
-        <a class="btn-secondary" href="/projects/" data-magnetic>All projects</a>
+        <a class="pager-link" href={`/projects/${prevProject.data.slug}/`}>
+          <span class="pager-label mono">← Previous</span>
+          <span class="pager-title">{prevProject.data.title}</span>
+        </a>
+        <a class="btn-secondary" href="/projects/">All projects</a>
+        <a class="pager-link is-right" href={`/projects/${nextProject.data.slug}/`}>
+          <span class="pager-label mono">Next →</span>
+          <span class="pager-title">{nextProject.data.title}</span>
+        </a>
       </div>
     </nav>
   </article>
@@ -315,6 +349,25 @@ const statusLabel: Record<'verified' | 'simulation' | 'pending', string> = {
 </BaseLayout>
 
 <style>
+  .read-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    z-index: 400;
+    pointer-events: none;
+    background: transparent;
+  }
+
+  .read-progress-bar {
+    height: 100%;
+    width: 100%;
+    transform-origin: left center;
+    transform: scaleX(0);
+    background: linear-gradient(90deg, var(--accent), var(--accent-violet));
+  }
+
   .case-header {
     padding-top: clamp(7rem, 10vw, 8.5rem);
     padding-bottom: clamp(2.75rem, 5vw, 4rem);
@@ -331,33 +384,35 @@ const statusLabel: Record<'verified' | 'simulation' | 'pending', string> = {
   }
 
   .case-h1 {
-    font-size: clamp(2.5rem, 5.5vw, 4.25rem);
+    font-size: clamp(2.5rem, 5.5vw, 4.1rem);
     font-weight: 700;
     letter-spacing: -0.045em;
     line-height: 1.02;
   }
 
+  .case-tagline {
+    margin-top: 0.5rem;
+    font-family: var(--font-display);
+    font-size: clamp(1.15rem, 2vw, 1.45rem);
+    font-weight: 500;
+    color: var(--text);
+  }
+
   .case-summary {
-    margin-top: 1rem;
-    font-size: clamp(1.1rem, 1.65vw, 1.3rem);
+    margin-top: 0.85rem;
+    font-size: clamp(1.02rem, 1.4vw, 1.16rem);
     color: var(--text-muted);
-    line-height: 1.55;
+    line-height: 1.62;
   }
 
   .case-meta-grid {
-    margin: 2rem 0 0;
+    margin: 1.85rem 0 0;
     display: grid;
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
     gap: 1rem 2rem;
-    padding-block: 1.25rem;
+    padding-block: 1.15rem;
     border-top: 1px solid var(--border);
     border-bottom: 1px solid var(--border);
-  }
-
-  @media (min-width: 780px) {
-    .case-meta-grid {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1.4fr);
-    }
   }
 
   .case-meta-grid dt {
@@ -384,8 +439,8 @@ const statusLabel: Record<'verified' | 'simulation' | 'pending', string> = {
   }
 
   .case-hero-frame {
-    margin: 2.5rem 0 0;
-    border-radius: var(--radius-xl);
+    margin: 2.25rem 0 0;
+    border-radius: var(--radius-lg);
     overflow: hidden;
     background: var(--surface-frame);
     border: 1px solid var(--border-strong);
@@ -420,13 +475,9 @@ const statusLabel: Record<'verified' | 'simulation' | 'pending', string> = {
     color: var(--text-muted);
   }
 
-  .bar-tag {
-    font-size: 0.7rem;
-    color: var(--accent);
-  }
-
   .hero-shot {
     width: 100%;
+    height: auto;
     aspect-ratio: 16 / 10;
     object-fit: cover;
     display: block;
@@ -434,22 +485,22 @@ const statusLabel: Record<'verified' | 'simulation' | 'pending', string> = {
 
   .hero-cap {
     padding: 0.75rem 1.15rem;
-    font-size: 0.86rem;
+    font-size: 0.88rem;
     color: var(--text-muted);
     background: var(--bg-elevated);
     border-top: 1px solid var(--border);
   }
 
   .facts-strip {
-    margin: 2.25rem 0 0;
+    margin: 2rem 0 0;
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
     gap: 1rem;
   }
 
   .fact-item {
-    padding: 1.1rem 1.2rem;
-    border-radius: var(--radius-lg);
+    padding: 1.05rem 1.15rem;
+    border-radius: var(--radius-md);
     background: var(--bg-elevated);
     border: 1px solid var(--border);
   }
@@ -463,29 +514,29 @@ const statusLabel: Record<'verified' | 'simulation' | 'pending', string> = {
   .fact-value {
     margin: 0;
     font-family: var(--font-display);
-    font-size: 1.38rem;
+    font-size: 1.32rem;
     font-weight: 700;
     color: var(--accent);
   }
 
   .fact-note {
     margin: 0.3rem 0 0;
-    font-size: 0.8rem;
+    font-size: 0.82rem;
     color: var(--text-soft);
     line-height: 1.45;
   }
 
   .case-section {
-    padding-block: clamp(3.25rem, 6vw, 4.75rem);
+    padding-block: clamp(3rem, 6vw, 4.5rem);
   }
 
   .sec-head {
-    margin-bottom: 1.75rem;
+    margin-bottom: 1.65rem;
   }
 
   .split-grid {
     display: grid;
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 1.75rem 3rem;
   }
 
@@ -512,12 +563,8 @@ const statusLabel: Record<'verified' | 'simulation' | 'pending', string> = {
     max-width: 68ch;
   }
 
-  .prose-stack :global(strong) {
-    color: var(--text);
-  }
-
   .motivation-callout {
-    padding: 1rem 1.2rem;
+    padding: 0.95rem 1.2rem;
     border-left: 3px solid var(--accent);
     background: var(--bg-elevated);
     border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
@@ -528,6 +575,73 @@ const statusLabel: Record<'verified' | 'simulation' | 'pending', string> = {
     font-size: clamp(1.55rem, 2.7vw, 2.15rem);
     font-weight: 700;
     letter-spacing: -0.03em;
+  }
+
+  .walkthrough-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2.5rem;
+  }
+
+  .walk-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem 2.5rem;
+    align-items: center;
+  }
+
+  @media (min-width: 900px) {
+    .walk-row {
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr);
+    }
+    .walk-row.is-flipped {
+      grid-template-columns: minmax(0, 0.65fr) minmax(0, 1.35fr);
+    }
+    .walk-row.is-flipped .walk-img-wrap {
+      order: 2;
+    }
+    .walk-row.is-flipped .walk-copy {
+      order: 1;
+    }
+  }
+
+  .walk-img-wrap {
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background: var(--surface-frame);
+    box-shadow: var(--shadow-card);
+  }
+
+  .walk-img-wrap img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    display: block;
+  }
+
+  .walk-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  .walk-num {
+    font-size: 0.78rem;
+    color: var(--accent);
+  }
+
+  .walk-copy h3 {
+    font-size: 1.3rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .walk-copy p {
+    color: var(--text-muted);
+    font-size: 0.96rem;
+    line-height: 1.62;
   }
 
   .visual-stack,
@@ -552,7 +666,7 @@ const statusLabel: Record<'verified' | 'simulation' | 'pending', string> = {
   }
 
   .team-scope-box {
-    padding: 1.15rem 1.25rem;
+    padding: 1.1rem 1.25rem;
     border-radius: var(--radius-md);
     border: 1px solid var(--border);
     background: var(--bg-elevated);
@@ -574,7 +688,7 @@ const statusLabel: Record<'verified' | 'simulation' | 'pending', string> = {
 
   .inline-h3 {
     margin-top: 0.7rem;
-    font-size: 1.25rem;
+    font-size: 1.2rem;
     font-weight: 700;
   }
 
@@ -585,9 +699,9 @@ const statusLabel: Record<'verified' | 'simulation' | 'pending', string> = {
 
   .decision-row {
     display: grid;
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.65rem 1.5rem;
-    padding-block: 1.5rem;
+    padding-block: 1.4rem;
     border-bottom: 1px solid var(--border);
   }
 
@@ -603,7 +717,7 @@ const statusLabel: Record<'verified' | 'simulation' | 'pending', string> = {
   }
 
   .decision-title {
-    font-size: 1.15rem;
+    font-size: 1.12rem;
     font-weight: 700;
   }
 
@@ -619,9 +733,44 @@ const statusLabel: Record<'verified' | 'simulation' | 'pending', string> = {
     color: var(--text);
   }
 
+  .stack-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1rem;
+  }
+
+  .stack-item {
+    padding: 1.1rem 1.2rem;
+    border-radius: var(--radius-md);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+
+  .stack-label {
+    font-size: 0.74rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+  }
+
+  .stack-tools {
+    font-family: var(--font-display);
+    font-size: 1.02rem;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .stack-note {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+  }
+
   .table-scroll {
     overflow-x: auto;
-    border-radius: var(--radius-lg);
+    border-radius: var(--radius-md);
     border: 1px solid var(--border);
     background: var(--bg-elevated);
   }
@@ -671,10 +820,15 @@ const statusLabel: Record<'verified' | 'simulation' | 'pending', string> = {
     width: 40%;
   }
 
+  .sec-notes-block {
+    margin-top: 2rem;
+    max-width: 68ch;
+  }
+
   .two-col-notes {
     display: grid;
-    grid-template-columns: 1fr;
-    gap: 2.5rem;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.25rem;
   }
 
   @media (min-width: 820px) {
@@ -691,7 +845,7 @@ const statusLabel: Record<'verified' | 'simulation' | 'pending', string> = {
   }
 
   .next-project {
-    padding-block: clamp(2.75rem, 5vw, 4rem);
+    padding-block: clamp(2.5rem, 5vw, 3.75rem);
   }
 
   .next-inner {
@@ -702,33 +856,59 @@ const statusLabel: Record<'verified' | 'simulation' | 'pending', string> = {
     gap: 1.5rem;
   }
 
-  .next-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.7rem;
+  .pager-link {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
     text-decoration: none;
     color: var(--text);
   }
 
-  .next-title {
+  .pager-link.is-right {
+    text-align: right;
+  }
+
+  .pager-label {
+    font-size: 0.78rem;
+    color: var(--accent);
+  }
+
+  .pager-title {
     font-family: var(--font-display);
-    font-size: clamp(1.7rem, 3.6vw, 2.75rem);
+    font-size: clamp(1.35rem, 2.6vw, 1.9rem);
     font-weight: 700;
-    letter-spacing: -0.035em;
+    letter-spacing: -0.03em;
     transition: color var(--t-fast) var(--ease-out);
   }
 
-  .next-arrow {
-    font-size: 1.65rem;
+  .pager-link:hover .pager-title {
     color: var(--accent);
-    transition: transform var(--t-fast) var(--ease-out);
-  }
-
-  .next-link:hover .next-title {
-    color: var(--accent);
-  }
-
-  .next-link:hover .next-arrow {
-    transform: translateX(6px);
   }
 </style>
+
+<script>
+  let rpCleanup: (() => void) | null = null;
+
+  function initReadProgress() {
+    rpCleanup?.();
+    rpCleanup = null;
+
+    const bar = document.querySelector<HTMLElement>('[data-read-progress]');
+    if (!bar) return;
+
+    const update = () => {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      bar.style.transform = `scaleX(${ratio.toFixed(4)})`;
+    };
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    rpCleanup = () => window.removeEventListener('scroll', update);
+  }
+
+  document.addEventListener('astro:page-load', initReadProgress);
+  document.addEventListener('astro:before-swap', () => {
+    rpCleanup?.();
+    rpCleanup = null;
+  });
+</script>

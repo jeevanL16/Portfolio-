@@ -12,11 +12,11 @@ const wallRow1 = [
   { src: '/images/projects/pipelineguard/thumbs/cover.webp' },
   { src: '/images/projects/clouddrift/thumbs/cover.webp' },
   { src: '/images/projects/evara-rag/thumbs/cover.webp' },
+  { src: '/images/projects/eventgenie/thumbs/cover.webp' },
   { src: '/images/projects/pipelineguard/thumbs/dashboard.webp' },
   { src: '/images/projects/clouddrift/thumbs/features.webp' },
   { src: '/images/projects/pipelineguard/thumbs/architecture.webp' },
   { src: '/images/projects/evara-rag/thumbs/dashboard.webp' },
-  { src: '/images/projects/clouddrift/thumbs/dashboard.webp' },
 ];
 
 const wallRow2 = [
@@ -24,33 +24,26 @@ const wallRow2 = [
   { src: '/images/projects/pipelineguard/thumbs/features.webp' },
   { src: '/images/projects/evara-rag/thumbs/features.webp' },
   { src: '/images/projects/clouddrift/thumbs/architecture.webp' },
-  { src: '/images/projects/pipelineguard/thumbs/cover.webp' },
+  { src: '/images/projects/eventgenie/thumbs/cover.webp' },
+  { src: '/images/projects/pipelineguard/thumbs/incidents.webp' },
   { src: '/images/projects/evara-rag/thumbs/cover.webp' },
-  { src: '/images/projects/clouddrift/thumbs/cover.webp' },
-  { src: '/images/projects/pipelineguard/thumbs/dashboard.webp' },
+  { src: '/images/projects/clouddrift/thumbs/evidence-center.webp' },
 ];
 
 const wallRow3 = [
   { src: '/images/projects/evara-rag/thumbs/dashboard.webp' },
-  { src: '/images/projects/clouddrift/thumbs/features.webp' },
+  { src: '/images/projects/clouddrift/thumbs/iam-policy-comparison.webp' },
   { src: '/images/projects/pipelineguard/thumbs/architecture.webp' },
+  { src: '/images/projects/eventgenie/thumbs/sample-plan.webp' },
   { src: '/images/projects/clouddrift/thumbs/cover.webp' },
   { src: '/images/projects/evara-rag/thumbs/cover.webp' },
   { src: '/images/projects/pipelineguard/thumbs/features.webp' },
-  { src: '/images/projects/clouddrift/thumbs/architecture.webp' },
-  { src: '/images/projects/pipelineguard/thumbs/cover.webp' },
+  { src: '/images/projects/eventgenie/thumbs/how-it-works.webp' },
 ];
 
 const allProjects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
-// Lead with PipelineGuard, CloudDrift, EVARA-RAG, EventGenie
-const ordered = [
-  ...allProjects.filter((p) => p.data.slug === 'pipelineguard'),
-  ...allProjects.filter((p) => p.data.slug === 'clouddrift'),
-  ...allProjects.filter((p) => !['pipelineguard', 'clouddrift'].includes(p.data.slug)),
-];
-
 const availability = getActiveAvailability();
-const nameChars = profile.name.split('');
+const nameChars = profile.displayHeading.split('');
 ---
 
 <BaseLayout title={profile.siteTitle} description={profile.siteDescription} activeNav="home">
@@ -93,13 +86,15 @@ const nameChars = profile.name.split('');
           <span class="sr-only">Roles: {profile.roles.join(', ')}</span>
         </div>
 
-        <p class="hero-intro prose-measure" data-hero-intro>
-          {profile.heroIntro}
-        </p>
+        <div class="hero-intro prose-measure" data-hero-intro>
+          {profile.heroIntroLines.map((line) => (
+            <p class="hero-intro-line">{line}</p>
+          ))}
+        </div>
 
         <div class="hero-actions">
           <a class="btn-primary" href="#work" data-hero-action data-magnetic>
-            Explore My Work <span aria-hidden="true">↓</span>
+            Explore my work <span aria-hidden="true">↓</span>
           </a>
           <a class="btn-secondary" href="/resume/" data-hero-action data-magnetic>
             Resume
@@ -136,6 +131,21 @@ const nameChars = profile.name.split('');
               <span>LinkedIn</span>
             </a>
           )}
+          {profile.email && (
+            <a
+              class="btn-ghost"
+              href={`mailto:${profile.email}`}
+              data-hero-action
+              data-magnetic
+              aria-label={`Email ${profile.email}`}
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect width="20" height="16" x="2" y="4" rx="2"></rect>
+                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+              </svg>
+              <span>Email</span>
+            </a>
+          )}
         </div>
       </div>
 
@@ -162,9 +172,9 @@ const nameChars = profile.name.split('');
           <div class="flow-header-bare" data-reveal-heading>
             <div class="flow-title-wrap">
               <p class="section-eyebrow">Featured work</p>
-              <h2 id="work-heading" class="section-title">Selected projects</h2>
+              <h2 id="work-heading" class="section-title">Selected Projects</h2>
               <p class="section-subtitle">
-                A few things I’ve built across cloud security, software development and AI.
+                A few things I've built while exploring software, cloud security and AI.
               </p>
               <a class="link-arrow flow-archive-link" href="/projects/">
                 All projects &amp; archive <span class="arrow" aria-hidden="true">→</span>
@@ -177,7 +187,7 @@ const nameChars = profile.name.split('');
 
     <div class="container showcase-container">
       <div class="project-showcase">
-        {ordered.map((project, idx) => {
+        {allProjects.map((project, idx) => {
           const media = projectMedia[project.data.slug];
           const isEven = idx % 2 === 1;
           return (
@@ -203,7 +213,7 @@ const nameChars = profile.name.split('');
                       alt={media.cover.alt}
                       width="1280"
                       height="800"
-                      loading={idx === 0 ? 'eager' : 'lazy'}
+                      loading="lazy"
                       decoding="async"
                       class="frame-img"
                     />
@@ -219,24 +229,17 @@ const nameChars = profile.name.split('');
                 <h3 class="proj-title">
                   <a href={`/projects/${project.data.slug}/`}>{project.data.title}</a>
                 </h3>
+                {project.data.shortTag && <p class="proj-tagline">{project.data.shortTag}</p>}
                 <p class="proj-desc">{project.data.summary}</p>
+                {project.data.slug === 'pipelineguard' && (
+                  <p class="proj-contrib">
+                    <strong>My part:</strong> {project.data.role}.
+                  </p>
+                )}
 
-                <ul class="tech-row" aria-label="Technologies used">
-                  {project.data.stack.slice(0, 5).map((tech) => (
+                <ul class="tech-row" aria-label="Main technologies">
+                  {project.data.stack.slice(0, 4).map((tech) => (
                     <li class="tech-chip">
-                      <SkillIcon
-                        name={
-                          tech.toLowerCase().includes('python') ? 'terminal'
-                            : tech.toLowerCase().includes('react') || tech.toLowerCase().includes('type') ? 'code'
-                            : tech.toLowerCase().includes('docker') ? 'container'
-                            : tech.toLowerCase().includes('sql') || tech.toLowerCase().includes('chroma') ? 'database'
-                            : tech.toLowerCase().includes('terraform') ? 'layers'
-                            : tech.toLowerCase().includes('github') ? 'shield'
-                            : tech.toLowerCase().includes('groq') || tech.toLowerCase().includes('gemini') || tech.toLowerCase().includes('ollama') ? 'sparkles'
-                            : 'server'
-                        }
-                        size={14}
-                      />
                       <span>{tech}</span>
                     </li>
                   ))}
@@ -244,7 +247,7 @@ const nameChars = profile.name.split('');
 
                 <div class="proj-actions">
                   <a class="btn-primary proj-cta" href={`/projects/${project.data.slug}/`} data-magnetic>
-                    View case study <span aria-hidden="true">→</span>
+                    View project <span aria-hidden="true">→</span>
                   </a>
                   {project.data.repoUrl && (
                     <a
@@ -263,7 +266,7 @@ const nameChars = profile.name.split('');
                       target="_blank"
                       rel="noopener noreferrer"
                     >
-                      Live demo <span class="arrow" aria-hidden="true">↗</span>
+                      Live app <span class="arrow" aria-hidden="true">↗</span>
                     </a>
                   )}
                 </div>
@@ -302,9 +305,14 @@ const nameChars = profile.name.split('');
               <h3 class="skill-cat">{group.category}</h3>
               <ul class="skill-items">
                 {group.items.map((item) => (
-                  <li class="skill-pill" data-reveal-skill>
+                  <li class="skill-row-item" data-reveal-skill>
                     <SkillIcon name={item.icon} size={15} />
                     <span>{item.name}</span>
+                    {item.projectHref && item.projectLabel && (
+                      <a href={item.projectHref} class="skill-proj-ref" title={`Used in ${item.projectLabel}`}>
+                        {item.projectLabel}
+                      </a>
+                    )}
                   </li>
                 ))}
               </ul>
@@ -368,7 +376,7 @@ const nameChars = profile.name.split('');
                   </div>
                   <span class="cert-plus" aria-hidden="true">+</span>
                 </summary>
-                <p class="cert-detail">{honor.detail ?? 'Verified on résumé and public GitHub profile.'}</p>
+                {honor.detail && <p class="cert-detail">{honor.detail}</p>}
               </details>
             ))}
           </div>
@@ -418,8 +426,15 @@ const nameChars = profile.name.split('');
   .orb {
     position: absolute;
     border-radius: 50%;
-    filter: blur(95px);
+    filter: blur(88px);
+    will-change: transform;
     animation: ambient-drift 13s ease-in-out infinite;
+  }
+
+  @media (max-width: 639px) {
+    .orb {
+      filter: blur(56px);
+    }
   }
 
   .orb-1 {
@@ -450,8 +465,8 @@ const nameChars = profile.name.split('');
 
   @media (min-width: 960px) {
     .hero-grid {
-      grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.85fr);
-      gap: 3.5rem;
+      grid-template-columns: minmax(0, 1.32fr) minmax(0, 0.82fr);
+      gap: 3.25rem;
     }
   }
 
@@ -567,17 +582,34 @@ const nameChars = profile.name.split('');
 
   .hero-intro {
     margin-top: 1.15rem;
-    font-size: clamp(1rem, 1.35vw, 1.14rem);
-    line-height: 1.65;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    font-size: clamp(1rem, 1.35vw, 1.12rem);
+    line-height: 1.62;
     color: var(--text-muted);
     max-width: 52ch;
+  }
+
+  .hero-intro-line {
+    margin: 0;
   }
 
   .hero-actions {
     margin-top: 1.8rem;
     display: flex;
     flex-wrap: wrap;
-    gap: 0.7rem;
+    gap: 0.55rem;
+  }
+
+  @media (min-width: 960px) {
+    .hero-actions .btn-primary,
+    .hero-actions .btn-secondary {
+      padding-inline: 1.15rem;
+    }
+    .hero-actions .btn-ghost {
+      padding-inline: 0.92rem;
+    }
   }
 
   /* Animated scroll cue */
@@ -627,6 +659,9 @@ const nameChars = profile.name.split('');
   }
 
   @media (max-width: 959px) {
+    .hero {
+      padding-top: clamp(4.75rem, 8vw, 6.2rem);
+    }
     .hero-grid {
       gap: 1.5rem;
     }
@@ -670,8 +705,13 @@ const nameChars = profile.name.split('');
 
   .flow-header-bare {
     pointer-events: auto;
-    max-width: 600px;
+    max-width: 720px;
     padding: 0;
+  }
+
+  .flow-title-wrap .section-subtitle {
+    max-width: 64ch;
+    text-wrap: balance;
   }
 
   /* Local soft gradient solely behind the words — surrounding screenshots stay clear */
@@ -879,10 +919,27 @@ const nameChars = profile.name.split('');
     color: var(--accent);
   }
 
+  .proj-tagline {
+    font-family: var(--font-display);
+    font-size: 1.04rem;
+    font-weight: 500;
+    color: var(--text);
+  }
+
   .proj-desc {
-    font-size: 0.98rem;
+    font-size: 0.96rem;
     line-height: 1.62;
     color: var(--text-muted);
+  }
+
+  .proj-contrib {
+    font-size: 0.9rem;
+    line-height: 1.55;
+    color: var(--text-muted);
+  }
+
+  .proj-contrib strong {
+    color: var(--text);
   }
 
   .tech-row {
@@ -977,6 +1034,10 @@ const nameChars = profile.name.split('');
       grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
       gap: 4rem;
     }
+    .about-copy {
+      position: sticky;
+      top: 108px;
+    }
   }
 
   .about-para {
@@ -988,8 +1049,8 @@ const nameChars = profile.name.split('');
 
   .skills-grid {
     display: grid;
-    grid-template-columns: 1fr;
-    gap: 1.2rem;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.1rem;
   }
 
   @media (min-width: 600px) {
@@ -999,44 +1060,48 @@ const nameChars = profile.name.split('');
   }
 
   .skill-group {
-    padding: 1.25rem;
-    border-radius: var(--radius-lg);
+    padding: 1.15rem 1.2rem;
+    border-radius: var(--radius-md);
     background: var(--bg-elevated);
     border: 1px solid var(--border);
   }
 
   .skill-cat {
-    font-size: 0.95rem;
+    font-size: 0.92rem;
     font-weight: 700;
     letter-spacing: -0.015em;
-    margin-bottom: 0.85rem;
+    margin-bottom: 0.7rem;
     color: var(--text);
   }
 
   .skill-items {
     list-style: none;
     display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-  }
-
-  .skill-pill {
-    display: inline-flex;
-    align-items: center;
+    flex-direction: column;
     gap: 0.42rem;
-    padding: 0.42rem 0.72rem;
-    border-radius: var(--radius-sm);
-    background: var(--surface);
-    border: 1px solid var(--border);
-    color: var(--text-muted);
-    font-size: 0.83rem;
-    font-weight: 500;
-    transition: border-color var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out);
   }
 
-  .skill-pill:hover {
-    border-color: var(--accent);
-    color: var(--text);
+  .skill-row-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    min-height: 28px;
+  }
+
+  .skill-proj-ref {
+    margin-left: auto;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--accent);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .skill-proj-ref:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
 
   /* 04. Timeline & Certs */

@@ -1,0 +1,21 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Note: Security headers (including build-time SHA-256 hashed script-src CSP)
+# and cache-control rules are generated into dist/_headers by scripts/generate-headers.mjs
+# so there is a single source of truth with zero duplicate header conflicts.
+
+# Trailing-slash consistency & clean 404 handling
+[[redirects]]
+  from = "/projects"
+  to = "/projects/"
+  status = 301
+
+[[redirects]]
+  from = "/resume"
+  to = "/resume/"
+  status = 301

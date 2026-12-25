@@ -1,54 +1,51 @@
 ---
 slug: pipelineguard
-order: 2
-indexLabel: "02"
+order: 1
+indexLabel: "01"
 title: PipelineGuard
-shortTag: Team capstone · GitHub Actions · CI/CD security
+shortTag: Finding security issues before software is released.
 category: Security
 featuredTier: flagship
-summary: A build can pass while a workflow still has a security issue. Our team built PipelineGuard to review workflow files, flag exposed secrets and check whether build artifacts have changed.
-openingQuestion: How do you catch an unsafe GitHub Actions workflow before a green check merges it?
-projectType: Collaborative capstone · Team of 3
-role: Member 1 — GitHub Actions workflow security module
-teamNote: Built with two teammates (hmvishwasballari-design and Saikiranr27). Secrets policy, artifact verification, backend API, RBAC, alerting, and CycloneDX SBOM release packaging are team scope; jeevanL16 also contributed Gatehouse motion and accessibility updates.
+summary: A successful build doesn't always mean the code is safe. Our team built PipelineGuard to identify security issues in CI/CD pipelines, including risky workflow configurations, exposed secrets and unexpected changes to build files.
+openingQuestion: A green checkmark only says the build finished — not that it was safe.
+projectType: Team capstone · 3 contributors
+role: Built the GitHub Actions workflow analysis module
+teamNote: Built with two teammates (hmvishwasballari-design and Saikiranr27). Secret scanning, artifact integrity checks, the FastAPI backend, alerting, and CycloneDX SBOM packaging are team work; I built the GitHub Actions workflow analyzer and contributed frontend motion and accessibility updates.
 timeframe: Sep – Dec 2026
 stack:
-  - Python 3.11+
+  - Python
   - PyYAML
   - GitHub Actions
   - FastAPI
-  - React 19 & TypeScript
-  - Docker
-  - PostgreSQL
+  - React & TypeScript
 repoUrl: https://github.com/jeevanL16/pipelineguard
 repoLabel: jeevanL16/pipelineguard
 liveUrl: null
 homeVisual: pipelineguard
-ctaLabel: Explore PipelineGuard
+ctaLabel: View project
 highlights:
-  - Strict yaml.SafeLoader parser with file-size, nesting, node-count, and alias-bomb limits
-  - 6 detectors covering 23 workflow rules (PG-WF-001–023) plus 2 system rules (900/901) mapped to CWEs
-  - Deterministic risk scoring (0–100, grade A–F) and 64-character SHA-256 event fingerprints
-  - OASIS SARIF 2.1.0 schema-validated output, JSON, and ANSI/bidi-sanitized text reporters
+  - Parses GitHub Actions YAML safely with size, depth, node-count, and alias limits
+  - Checks 23 workflow security rules across injection, permissions, commands, network, persistence, and supply chain
+  - Produces repeatable 0–100 risk scores, event fingerprints, and SARIF, JSON, and plain-text reports
 keyFacts:
-  - label: Workflow module tests
+  - label: Workflow tests
     value: 383 passing
-    note: README & résumé; PROGRESS.md Phase 6 Step 11 recorded 362/362 at 98.41% coverage
-  - label: Detection surface
-    value: 23 + 2 rules
-    note: Injection, permissions, commands, network, persistence, supply chain
-  - label: Static & fuzz gates
+    note: Unit, lab, CLI, and integration tests covering the workflow module (98.41% recorded at Phase 6)
+  - label: Rules covered
+    value: 23 + 2 guards
+    note: Covers injection, permissions, commands, network, persistence, and supply chain risks
+  - label: Static checks
     value: 0 issues
-    note: ruff, mypy --strict, bandit, pip-audit, ReDoS <= 0.15s, 5/5 mutations killed
-  - label: Repository contributors
-    value: 3 authors
-    note: 169 commits (jeevanL16) · 13 and 7 commits by teammates
+    note: Clean runs across ruff, mypy --strict, bandit, and pip-audit
+  - label: Team size
+    value: 3 contributors
+    note: 169 commits from jeevanL16 alongside 2 teammates
 evidenceLinkTargets:
   architecture: true
   workflowEngine: true
   verification: true
-seoTitle: PipelineGuard Case Study | Jeevan L
-seoDescription: Inside Jeevan L's GitHub Actions static workflow security engine inside PipelineGuard, a 3-person CI/CD security capstone.
+seoTitle: PipelineGuard — Jeevan L
+seoDescription: How our 3-person team built PipelineGuard to catch risky GitHub Actions workflows, leaked secrets, and altered build files before release.
 ---
 
-A green build check only proves that a pipeline finished without crashing. It does not check whether a step interpolates untrusted issue text into a shell block, runs `pull_request_target` on fork code, pins actions to mutable tags, or leaves secrets exposed in logs.
+When a pull request turns green, most teams assume it is safe to merge. In reality, a workflow file can finish with zero errors while quietly passing untrusted issue text into a shell command, checking out untrusted fork code with elevated privileges, or leaving secrets accessible to third-party actions.

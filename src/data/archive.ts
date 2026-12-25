@@ -6,58 +6,58 @@ export interface ArchiveRepo {
   year: string;
   stack: string[];
   summary: string;
-  evidence: string;
+  note: string;
   repoUrl: string;
 }
 
 export const archiveRepos: ArchiveRepo[] = [
   {
     name: 'recruiter-bot',
-    subtitle: 'Two-way candidate–job matching API',
+    subtitle: 'Candidate and job matching API',
     category: 'Full-stack & Backend',
     typeLabel: 'Take-home assignment',
     year: '2026',
-    stack: ['Python', 'FastAPI', 'Raw MySQL 8.0', 'Docker'],
+    stack: ['Python', 'FastAPI', 'MySQL', 'Docker'],
     summary:
-      'Explainable matching API built without an ORM, using parameterized raw SQL, composite rank indexes, atomic recomputation, and a 5-query SQL analytics script.',
-    evidence: '40 pytest tests passing · ruff and mypy clean',
+      'Matches candidates and job postings using clear, explainable scoring written directly in parameterized SQL instead of an ORM, plus a set of analytics queries.',
+    note: '40 pytest tests passing',
     repoUrl: 'https://github.com/jeevanL16/recruiter-bot',
   },
   {
     name: 'Trip-Splitter',
-    subtitle: 'Group expense ledger with zero-loss rounding',
+    subtitle: 'Shared group expense tracker',
     category: 'Full-stack & Backend',
     typeLabel: 'Frontend take-home',
     year: '2026',
-    stack: ['TypeScript 6 (strict)', 'React 19', 'Redux Toolkit', 'Vitest'],
+    stack: ['TypeScript', 'React', 'Redux Toolkit', 'Vitest'],
     summary:
-      'Browser-persisted expense splitter using integer paise and Hamilton-Hare remainder apportionment so balances sum to exactly ₹0.00, guarded by runtime type checks.',
-    evidence: '106 Vitest tests passing · ESLint jsx-a11y clean',
+      'Splits group travel costs right in the browser using integer paise math so every shared balance adds back up to ₹0.00 with no rounding drift.',
+    note: '106 Vitest tests passing',
     repoUrl: 'https://github.com/jeevanL16/Trip-Splitter',
   },
   {
     name: 'Campus Placement Drive Tracker',
-    subtitle: 'Desktop eligibility & offer management',
+    subtitle: 'Desktop eligibility and offer tracker',
     category: 'Full-stack & Backend',
-    typeLabel: 'MCA Sem III academic project',
+    typeLabel: 'MCA academic project',
     year: '2026',
-    stack: ['Python 3', 'Tkinter / ttk', 'SQLite3'],
+    stack: ['Python', 'Tkinter', 'SQLite'],
     summary:
-      'Standard-library desktop tool enforcing FOREIGN KEY RESTRICT rules, 100% parameterized SQL queries, and atomic transactions across student, drive, and offer tables.',
-    evidence: 'Zero third-party dependencies · 60-student sample DB',
+      'Desktop tool built strictly with Python’s standard library to manage student eligibility, placement drives, and job offers with safe SQL queries and foreign-key rules.',
+    note: 'Zero external dependencies · 60-student sample data',
     repoUrl:
       'https://github.com/jeevanL16/Campus-Placement-Drive-Student-Eligibility-Tracker-University-Career-Services-',
   },
   {
     name: 'Blood Donation Portal',
-    subtitle: 'Donor registry & emergency request app',
+    subtitle: 'Donor registry and request web app',
     category: 'Full-stack & Backend',
     typeLabel: 'BCA academic project · Team of 3',
     year: '2026',
     stack: ['Python', 'Flask', 'MySQL', 'Bootstrap'],
     summary:
-      'Earlier academic web application for registering donors, submitting emergency blood requests, moderating entries, and exporting records to Excel.',
-    evidence: 'Earlier foundational project (team of 3)',
+      'Early college web project that lets donors register, handles emergency blood requests, provides admin review, and exports donor lists to Excel.',
+    note: 'Built with two classmates during BCA',
     repoUrl: 'https://github.com/jeevanL16/Blood-Donation-portal',
   },
 ];

@@ -1,6 +1,6 @@
 export interface SkillGroup {
   category: string;
-  items: { name: string; icon: string }[];
+  items: { name: string; icon: string; projectHref?: string; projectLabel?: string }[];
 }
 
 export interface ExperienceItem {
@@ -10,6 +10,7 @@ export interface ExperienceItem {
   period: string;
   type: 'Internship' | 'Leadership';
   highlights: string[];
+  technologies?: string[];
   note?: string;
 }
 
@@ -38,79 +39,119 @@ export interface CertificationItem {
 
 export const profile = {
   name: 'Jeevan L',
+  displayHeading: 'Jeevan L.',
   monogram: 'JL',
   eyebrow: "Hey, I'm",
   roles: [
     'Full Stack Developer',
-    'Cybersecurity Enthusiast',
     'Backend Developer',
+    'Cybersecurity Enthusiast',
     'Cloud Security Enthusiast',
     'AI Application Developer',
   ],
+  heroIntroLines: [
+    'I enjoy building software and understanding how it works behind the scenes, from developing backend systems to figuring out what could go wrong with them.',
+    "I'm currently pursuing my MCA in Cybersecurity at Chanakya University, Bengaluru.",
+  ],
   heroIntro:
-    'I build software with security in mind. My interests span full-stack development, cloud security and AI-powered applications. Currently pursuing my MCA at Chanakya University.',
+    "I enjoy building software and understanding how it works behind the scenes, from developing backend systems to figuring out what could go wrong with them. I'm currently pursuing my MCA in Cybersecurity at Chanakya University, Bengaluru.",
   location: 'Bengaluru, India',
-  siteTitle: 'Jeevan L | Full Stack, Cloud Security & AI Development',
+  siteTitle: 'Jeevan L — Software Development & Cybersecurity',
   siteDescription:
-    'Portfolio of Jeevan L — MCA (Cybersecurity) student at Chanakya University building full-stack software, AWS drift tooling, CI/CD security analyzers, and AI applications.',
+    'Portfolio of Jeevan L, an MCA (Cybersecurity) student in Bengaluru building backend software, cloud security tools, CI/CD checks, and AI applications.',
   email: 'jeevanl.1604@gmail.com' as string | null,
   github: 'https://github.com/jeevanL16' as string | null,
   githubHandle: 'jeevanL16',
   linkedin: 'https://linkedin.com/in/jeevan-l-940b7a370' as string | null,
-  resumePdfUrl: null as string | null, // Original PDF contains phone number — keep excluded from dist/
+  resumePdfUrl: null as string | null,
   availability: {
     enabled: true,
-    text: 'Open to internship opportunities',
+    text: 'Open to internships',
     reviewAfter: '2027-06-30',
   },
 
   about: {
-    heading: 'Building software that stays verifiable',
+    heading: 'About me',
     paragraphs: [
-      'I’m Jeevan L, an MCA (Cybersecurity) student at Chanakya University in Bengaluru. My work sits at the intersection of practical software engineering and security — building tools that catch risky workflow changes, detect cloud configuration drift, and keep AI outputs grounded in evidence.',
-      'During my full-stack internship at EduPhoenix Solutions, I shipped UI components, connected REST APIs, and worked on relational databases. I prefer deterministic checks and thorough automated tests over guesswork.',
+      'I started with web development, building applications and connecting frontend interfaces with backend APIs and databases.',
+      'During my full-stack internship at EduPhoenix Solutions, I got to work on both sides of an application. As I explored cybersecurity further, I became interested in how software behaves when something goes wrong.',
+      'That interest led me to build projects around cloud security, CI/CD pipelines and AI-powered applications.',
+      "I'm currently exploring opportunities where I can work on real engineering problems, learn from experienced developers and contribute to useful products.",
     ],
   },
 
   skillGroups: [
     {
-      category: 'Security & Cloud',
+      category: 'Programming',
       items: [
-        { name: 'AWS (IAM, EC2, CloudTrail)', icon: 'cloud' },
-        { name: 'GitHub Actions Security', icon: 'shield' },
-        { name: 'Terraform (HCL)', icon: 'layers' },
+        { name: 'Python', icon: 'terminal', projectHref: '/projects/clouddrift/', projectLabel: 'CloudDrift' },
+        { name: 'TypeScript', icon: 'code', projectHref: '/projects/pipelineguard/', projectLabel: 'PipelineGuard' },
+        { name: 'JavaScript', icon: 'code' },
+        { name: 'SQL', icon: 'database', projectHref: '/projects/#archive', projectLabel: 'recruiter-bot' },
+        { name: 'C', icon: 'terminal' },
+      ],
+    },
+    {
+      category: 'Backend Development',
+      items: [
+        { name: 'FastAPI', icon: 'server', projectHref: '/projects/evara-rag/', projectLabel: 'EVARA' },
+        { name: 'Django', icon: 'server' },
+        { name: 'Flask', icon: 'server', projectHref: '/projects/#archive', projectLabel: 'Blood Donation Portal' },
+        { name: 'REST APIs', icon: 'workflow' },
+        { name: 'Pydantic', icon: 'check-circle', projectHref: '/projects/eventgenie/', projectLabel: 'EventGenie' },
+      ],
+    },
+    {
+      category: 'Frontend Development',
+      items: [
+        { name: 'React', icon: 'code', projectHref: '/projects/clouddrift/', projectLabel: 'CloudDrift' },
+        { name: 'Astro', icon: 'layout' },
+        { name: 'HTML & CSS', icon: 'layout' },
+        { name: 'Streamlit', icon: 'layout', projectHref: '/projects/eventgenie/', projectLabel: 'EventGenie' },
+      ],
+    },
+    {
+      category: 'Cloud and DevOps',
+      items: [
+        { name: 'AWS (IAM, EC2, CloudTrail)', icon: 'cloud', projectHref: '/projects/clouddrift/', projectLabel: 'CloudDrift' },
+        { name: 'Terraform', icon: 'layers', projectHref: '/projects/clouddrift/', projectLabel: 'CloudDrift' },
+        { name: 'GitHub Actions', icon: 'shield', projectHref: '/projects/pipelineguard/', projectLabel: 'PipelineGuard' },
         { name: 'Docker & Linux', icon: 'container' },
-        { name: 'SARIF & Gitleaks Policy', icon: 'file-warning' },
       ],
     },
     {
-      category: 'Backend & Databases',
+      category: 'Cybersecurity',
       items: [
-        { name: 'Python & Pydantic', icon: 'terminal' },
-        { name: 'FastAPI & Django', icon: 'server' },
-        { name: 'PostgreSQL & MySQL', icon: 'database' },
-        { name: 'SQLite & REST APIs', icon: 'hard-drive' },
-        { name: 'Boto3', icon: 'workflow' },
+        { name: 'CI/CD Workflow Analysis', icon: 'shield', projectHref: '/projects/pipelineguard/', projectLabel: 'PipelineGuard' },
+        { name: 'Cloud Drift Detection', icon: 'cloud', projectHref: '/projects/clouddrift/', projectLabel: 'CloudDrift' },
+        { name: 'Input Sanitization', icon: 'file-warning', projectHref: '/projects/eventgenie/', projectLabel: 'EventGenie' },
+        { name: 'SARIF Reporting', icon: 'file-warning', projectHref: '/projects/pipelineguard/', projectLabel: 'PipelineGuard' },
       ],
     },
     {
-      category: 'Frontend & AI Systems',
+      category: 'Databases',
       items: [
-        { name: 'React & TypeScript', icon: 'code' },
-        { name: 'Astro & CSS', icon: 'layout' },
-        { name: 'RAG & ChromaDB', icon: 'search' },
-        { name: 'BM25 & FlashRank', icon: 'cpu' },
-        { name: 'Groq, Gemini & Ollama', icon: 'sparkles' },
+        { name: 'PostgreSQL', icon: 'database' },
+        { name: 'MySQL', icon: 'database', projectHref: '/projects/#archive', projectLabel: 'recruiter-bot' },
+        { name: 'SQLite', icon: 'hard-drive', projectHref: '/projects/clouddrift/', projectLabel: 'CloudDrift' },
+        { name: 'ChromaDB', icon: 'search', projectHref: '/projects/evara-rag/', projectLabel: 'EVARA' },
       ],
     },
     {
-      category: 'Testing & Reliability',
+      category: 'AI and Document Intelligence',
       items: [
-        { name: 'pytest & Hypothesis', icon: 'flask' },
-        { name: 'Playwright & axe-core', icon: 'scan' },
-        { name: 'Vitest', icon: 'check-circle' },
-        { name: 'ruff, mypy & bandit', icon: 'bug' },
-        { name: 'Git & CI/CD', icon: 'git-branch' },
+        { name: 'Document Q&A (RAG)', icon: 'search', projectHref: '/projects/evara-rag/', projectLabel: 'EVARA' },
+        { name: 'BM25 & Reranking', icon: 'cpu', projectHref: '/projects/evara-rag/', projectLabel: 'EVARA' },
+        { name: 'Groq, Gemini & Ollama', icon: 'sparkles', projectHref: '/projects/eventgenie/', projectLabel: 'EventGenie' },
+      ],
+    },
+    {
+      category: 'Testing and Tools',
+      items: [
+        { name: 'pytest & Hypothesis', icon: 'flask', projectHref: '/projects/eventgenie/', projectLabel: 'EventGenie' },
+        { name: 'Playwright', icon: 'scan', projectHref: '/projects/clouddrift/', projectLabel: 'CloudDrift' },
+        { name: 'Vitest', icon: 'check-circle', projectHref: '/projects/#archive', projectLabel: 'Trip-Splitter' },
+        { name: 'Git & GitHub', icon: 'git-branch' },
       ],
     },
   ] satisfies SkillGroup[],
@@ -122,23 +163,25 @@ export const profile = {
       location: 'Bengaluru',
       period: 'Feb 2025 – Apr 2025',
       type: 'Internship',
+      technologies: ['HTML/CSS', 'JavaScript', 'REST APIs', 'Relational Databases'],
       highlights: [
-        'Built responsive web application UI components and connected them to backend REST endpoints.',
-        'Assisted in designing and querying relational database tables for core application flows.',
-        'Debugged frontend and backend defects while collaborating with the engineering team to meet delivery schedules.',
+        'Built responsive user interface components and connected them to backend REST endpoints.',
+        'Worked with relational database tables and queries for day-to-day application flows.',
+        'Tracked down and fixed bugs across the frontend and backend with the engineering team.',
       ],
     },
     {
-      role: 'AWS Student Builder Group Leader (AWS Campus Ambassador)',
+      role: 'AWS Student Builder Group Leader',
       organization: 'Chanakya University',
       location: 'Bengaluru',
       period: 'Campus community leadership',
       type: 'Leadership',
+      technologies: ['AWS', 'Google Cloud Run', 'Vercel'],
       highlights: [
-        'Student campus community role focused on cloud architecture learning and hands-on student building.',
-        'Deployed real-time student projects on Google Cloud Run and Vercel.',
+        'Coordinated a student community focused on learning cloud fundamentals and building small projects together.',
+        'Deployed student project demos on Google Cloud Run and Vercel.',
       ],
-      note: 'Independent student community leadership role — not employment at AWS.',
+      note: 'Independent student community role at Chanakya University, not employment at AWS.',
     },
   ] satisfies ExperienceItem[],
 
@@ -165,13 +208,13 @@ export const profile = {
     {
       title: '13th out of 823',
       context: 'AMD Slingshot Campus Days, Bengaluru',
-      detail: 'Cloud Run project deployment.',
+      detail: 'Recognised for a project deployed on Cloud Run.',
       badge: 'Competition',
     },
     {
       title: 'Top 150 of ~2,000',
       context: 'Paytm AI Hackathon',
-      detail: 'Shortlisted among nationwide hackathon submissions.',
+      detail: 'Shortlisted among nationwide submissions.',
       badge: 'Hackathon',
     },
     {
@@ -187,19 +230,19 @@ export const profile = {
       title: 'Python Programming Bootcamp (7-Day)',
       issuer: 'Udemy',
       date: 'Jul 2025',
-      summary: 'Intensive Python fundamentals, scripting patterns, and practical exercises.',
+      summary: 'Hands-on Python basics, scripting exercises, and small command-line programs.',
     },
     {
       title: 'AI Tools Workshop',
       issuer: 'be10X',
       date: 'Apr 2024',
-      summary: 'Practical applied workflow automation using contemporary AI tools.',
+      summary: 'Introductory workshop covering practical everyday workflows with AI tools.',
     },
   ] satisfies CertificationItem[],
 
   contact: {
-    heading: "Let's build something reliable",
-    body: 'Open to software, backend, cloud security, and AI application internships. Reach out directly by email or connect on GitHub and LinkedIn.',
+    heading: "Let's get in touch.",
+    body: "Have an opportunity, a project in mind, or just a question? Feel free to drop me a message. I'd love to hear from you.",
   },
 };
 

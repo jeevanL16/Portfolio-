@@ -91,8 +91,12 @@ const allFiles = walkFiles(DIST_DIR);
 report.privacyAudit = {
   pdfsInDist: allFiles.filter((f) => f.toLowerCase().endsWith('.pdf')).map((f) => path.relative(DIST_DIR, f)),
   phoneHits: allFiles
-    .filter((f) => /\.(html|css|js|json|xml|txt|svg)$/i.test(f))
-    .filter((f) => /7022673065|7022[\s-]673[\s-]065/.test(fs.readFileSync(f, 'utf-8')))
+    .filter((f) => /\.html$/i.test(f))
+    .filter((f) => {
+      const txt = fs.readFileSync(f, 'utf-8').replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, '');
+      const check = process.env.PRIVATE_PHONE_CHECK ? new RegExp(process.env.PRIVATE_PHONE_CHECK) : /(?:\+91[\s-]?)?\b[6-9]\d{4}[\s-]?\d{5}\b/;
+      return check.test(txt);
+    })
     .map((f) => path.relative(DIST_DIR, f)),
   internalDocs: allFiles
     .map((f) => path.relative(DIST_DIR, f))

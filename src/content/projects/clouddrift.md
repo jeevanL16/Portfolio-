@@ -1,53 +1,51 @@
 ---
 slug: clouddrift
-order: 1
-indexLabel: "01"
+order: 2
+indexLabel: "02"
 title: CloudDrift
-shortTag: AWS security · Python · SQLite
+shortTag: Keeping track of unexpected changes in AWS.
 category: Security
 featuredTier: flagship
-summary: Which AWS permissions changed since the last review? CloudDrift compares IAM policies and security group rules with an approved baseline, then brings related CloudTrail events into the investigation.
-openingQuestion: If a rule changes overnight, what does a reviewer need to know in the morning?
-projectType: Original solo project · MIT License
-role: Sole author & architect
+summary: AWS permissions and security rules can change over time, making it difficult to keep track of what was originally approved. I built CloudDrift to spot these changes and help investigate when and how they happened.
+openingQuestion: When a firewall or permission rule changes overnight, what actually changed?
+projectType: Solo project · MIT License
+role: Designed and built the entire tool
 timeframe: Dec 2026
 stack:
-  - Python 3.11
+  - Python
   - Boto3
-  - Pydantic
   - SQLite
-  - YAML
   - React & TypeScript
-  - Terraform (HCL)
+  - Terraform
 repoUrl: https://github.com/jeevanL16/CloudDrift
 repoLabel: jeevanL16/CloudDrift
 liveUrl: null
 homeVisual: clouddrift
-ctaLabel: Read the CloudDrift case study
+ctaLabel: View project
 highlights:
-  - Versioned approved baselines for global IAM and regional EC2 security groups
-  - 7-action least-privilege read-only scanner policy with STS identity checks
-  - CloudTrail Event History correlation with explicit confirmed, ambiguous, or unknown confidence
-  - Pseudonymized JSON and Markdown exports verified by SHA-256 manifests
+  - Saves approved snapshots (baselines) of AWS IAM policies and EC2 security groups in SQLite
+  - Scans using only 7 read-only AWS permissions so normal checks cannot modify your account
+  - Pulls matching CloudTrail events and marks whether attribution is confirmed, ambiguous, or unknown
+  - Exports pseudonymized JSON and Markdown reports with SHA-256 checksums
 keyFacts:
-  - label: Read-only live AWS scan
+  - label: Read-only AWS scan
     value: 17 Regions + IAM
-    note: 18/18 segments complete, 21 security groups, 40 rules (Dec 20, 2026)
-  - label: Controlled lab preflight
-    value: 53 / 53 checks
-    note: Isolated Terraform lab, 4 adds / 0 updates / 0 deletes (Dec 24, 2026)
-  - label: Local automated suite
+    note: All 18 segments completed cleanly across 21 security groups and 40 rules (Dec 20, 2026)
+  - label: Isolated lab checks
+    value: 53 / 53 passed
+    note: Terraform sandbox created 4 resources cleanly with zero unexpected updates (Dec 24, 2026)
+  - label: Automated tests
     value: 70 Python · 7 E2E
-    note: 86.36% coverage + 11 routes at 7 viewports in Playwright
-  - label: Scanner policy surface
+    note: 86.36% backend coverage plus Playwright checks across desktop and mobile views
+  - label: Scan permissions
     value: 7 read actions
-    note: No write permissions needed to scan, baseline, or investigate
+    note: No write access required to collect inventory or investigate changes
 evidenceLinkTargets:
   architecture: true
   investigation: true
   verification: true
-seoTitle: CloudDrift Case Study | Jeevan L
-seoDescription: How CloudDrift detects AWS IAM and EC2 security group drift against approved baselines, correlates CloudTrail events, and exports SHA-256 verified evidence.
+seoTitle: CloudDrift — Jeevan L
+seoDescription: How CloudDrift tracks unexpected changes in AWS IAM and EC2 security groups against approved snapshots and checks CloudTrail history.
 ---
 
-A point-in-time cloud scanner tells you a rule looks wide; Terraform tells you whether managed resources match your HCL files. Neither tool cleanly answers the operational question after an out-of-band console change: **what changed since a human approved the configuration, and what evidence explains it?**
+In cloud environments, people often make quick console edits to debug an outage and forget to undo them. Configuration drift simply means the live AWS setting no longer matches the version a team originally reviewed and approved.

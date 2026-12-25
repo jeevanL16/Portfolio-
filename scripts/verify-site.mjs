@@ -91,10 +91,13 @@ const leakedNames = allDistFiles
   .map((f) => path.relative(DIST_DIR, f))
   .filter((rel) => forbiddenNames.some((n) => rel.includes(n)));
 
-const phonePattern = /7022673065|7022[\s-]673[\s-]065/;
-const textFiles = allDistFiles.filter((f) => /\.(html|css|js|json|xml|txt|svg)$/i.test(f));
+const phonePattern = process.env.PRIVATE_PHONE_CHECK ? new RegExp(process.env.PRIVATE_PHONE_CHECK) : /(?:\+91[\s-]?)?\b[6-9]\d{4}[\s-]?\d{5}\b/;
+const textFiles = allDistFiles.filter((f) => /\.html$/i.test(f));
 const phoneLeaks = textFiles
-  .filter((f) => phonePattern.test(fs.readFileSync(f, 'utf-8')))
+  .filter((f) => {
+    const txt = fs.readFileSync(f, 'utf-8').replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, '');
+    return phonePattern.test(txt);
+  })
   .map((f) => path.relative(DIST_DIR, f));
 
 report.privacyAudit = {

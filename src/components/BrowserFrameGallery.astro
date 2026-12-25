@@ -7,66 +7,147 @@ interface Props {
 }
 
 const { items, galleryId } = Astro.props;
+const isMulti = items.length > 1;
 ---
 
-<div class="gallery-root" data-gallery={galleryId}>
-  <div class:list={['gallery-grid', { 'is-single': items.length === 1 }]}>
-    {items.map((item, idx) => (
-      <figure class="gallery-figure">
-        <div class="browser-shell">
+<div
+  class="gallery-root"
+  data-gallery={galleryId}
+  data-items={JSON.stringify(items)}
+  tabindex={isMulti ? 0 : undefined}
+  aria-label={isMulti ? 'Project screenshot gallery. Use left and right arrow keys to browse.' : 'Project screenshot preview'}
+>
+  {isMulti ? (
+    <div class="gallery-stage-wrap">
+      <figure class="stage-figure">
+        <div class="browser-shell" data-swipe-surface>
           <div class="browser-bar" aria-hidden="true">
             <span class="win-dots"><i></i><i></i><i></i></span>
-            <span class="bar-badge">{item.badge}</span>
+            <span class="bar-counter mono" data-gallery-counter>1 / {items.length}</span>
           </div>
           <button
             type="button"
             class="shot-btn"
             data-lightbox-open
-            data-img-src={item.src}
-            data-img-alt={item.alt}
-            data-img-caption={item.caption}
+            data-current-index="0"
+          >
+            <img
+              src={items[0].src}
+              alt={items[0].alt}
+              width="1280"
+              height="800"
+              loading="eager"
+              decoding="sync"
+              class="shot-img"
+              data-gallery-main-img
+            />
+            <span class="sr-only">Open fullscreen preview of current screenshot</span>
+          </button>
+
+          <button type="button" class="nav-arrow prev" data-gallery-prev aria-label="Previous screenshot">
+            ←
+          </button>
+          <button type="button" class="nav-arrow next" data-gallery-next aria-label="Next screenshot">
+            →
+          </button>
+        </div>
+
+        <figcaption class="stage-caption-row">
+          <span class="gallery-cap" data-gallery-caption>{items[0].caption}</span>
+          <button type="button" class="text-btn" data-lightbox-open data-current-index="0">
+            Fullscreen ↗
+          </button>
+        </figcaption>
+      </figure>
+
+      <div class="thumb-strip" role="tablist" aria-label="Choose a screenshot">
+        {items.map((item, idx) => (
+          <button
+            type="button"
+            role="tab"
+            aria-selected={idx === 0 ? 'true' : 'false'}
+            class:list={['thumb-btn', { 'is-active': idx === 0 }]}
+            data-gallery-thumb={idx}
           >
             <img
               src={item.src}
               alt={item.alt}
-              width="1280"
-              height="800"
-              loading={idx === 0 ? 'eager' : 'lazy'}
-              decoding={idx === 0 ? 'sync' : 'async'}
-              class="shot-img"
+              width="320"
+              height="200"
+              loading="lazy"
+              decoding="async"
             />
-            <span class="sr-only">Open fullscreen preview: {item.caption}</span>
+            <span class="sr-only">View screenshot {idx + 1}: {item.caption}</span>
           </button>
-          <span class="expand-chip" aria-hidden="true">Fullscreen ↗</span>
+        ))}
+      </div>
+    </div>
+  ) : (
+    <figure class="single-figure">
+      <div class="browser-shell">
+        <div class="browser-bar" aria-hidden="true">
+          <span class="win-dots"><i></i><i></i><i></i></span>
         </div>
-        <figcaption class="gallery-cap">{item.caption}</figcaption>
-      </figure>
-    ))}
-  </div>
+        <button
+          type="button"
+          class="shot-btn"
+          data-lightbox-open
+          data-current-index="0"
+        >
+          <img
+            src={items[0].src}
+            alt={items[0].alt}
+            width="1280"
+            height="800"
+            loading="eager"
+            decoding="sync"
+            class="shot-img"
+            data-gallery-main-img
+          />
+          <span class="sr-only">Open fullscreen preview</span>
+        </button>
+      </div>
+      <figcaption class="stage-caption-row">
+        <span class="gallery-cap">{items[0].caption}</span>
+        <button type="button" class="text-btn" data-lightbox-open data-current-index="0">
+          Fullscreen ↗
+        </button>
+      </figcaption>
+    </figure>
+  )}
 
-  <dialog class="fs-dialog" data-lightbox-dialog aria-label="Fullscreen screenshot preview">
+  <dialog class="fs-dialog" data-lightbox-dialog aria-label="Fullscreen screenshot viewer">
     <div class="fs-bar">
-      <p class="fs-caption" data-lightbox-caption></p>
-      <button type="button" class="btn-secondary fs-close" data-lightbox-close>Close</button>
+      <div class="fs-meta">
+        {isMulti && <span class="mono fs-count" data-fs-counter>1 / {items.length}</span>}
+        <p class="fs-caption" data-lightbox-caption></p>
+      </div>
+      <div class="fs-controls">
+        {isMulti && (
+          <>
+            <button type="button" class="btn-ghost fs-icon-btn" data-fs-prev aria-label="Previous image">←</button>
+            <button type="button" class="btn-ghost fs-icon-btn" data-fs-next aria-label="Next image">→</button>
+          </>
+        )}
+        <button type="button" class="btn-ghost fs-zoom-btn" data-fs-zoom aria-pressed="false">
+          Zoom
+        </button>
+        <button type="button" class="btn-secondary fs-close" data-lightbox-close>Close</button>
+      </div>
     </div>
     <div class="fs-media" data-lightbox-media></div>
   </dialog>
 </div>
 
 <style>
-  .gallery-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 1.5rem;
+  .gallery-root:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 6px;
+    border-radius: var(--radius-lg);
   }
 
-  @media (min-width: 820px) {
-    .gallery-grid:not(.is-single) {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
-  .gallery-figure {
+  .stage-figure,
+  .single-figure {
     margin: 0;
   }
 
@@ -75,18 +156,14 @@ const { items, galleryId } = Astro.props;
     border-radius: var(--radius-lg);
     overflow: hidden;
     background: var(--surface-frame);
-    border: 1px solid var(--border);
+    border: 1px solid var(--border-strong);
     box-shadow: var(--shadow-card);
-    transition: border-color var(--t-fast) var(--ease-out);
-  }
-
-  .browser-shell:hover {
-    border-color: var(--border-accent);
+    touch-action: pan-y;
   }
 
   .browser-bar {
-    height: 32px;
-    padding-inline: 12px;
+    height: 34px;
+    padding-inline: 14px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -96,7 +173,7 @@ const { items, galleryId } = Astro.props;
 
   .win-dots {
     display: inline-flex;
-    gap: 5px;
+    gap: 6px;
   }
 
   .win-dots i {
@@ -106,9 +183,8 @@ const { items, galleryId } = Astro.props;
     background: var(--border-strong);
   }
 
-  .bar-badge {
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
+  .bar-counter {
+    font-size: 0.74rem;
     color: var(--text-muted);
   }
 
@@ -128,37 +204,110 @@ const { items, galleryId } = Astro.props;
     height: 100%;
     object-fit: cover;
     display: block;
-    transition: transform 380ms var(--ease-out);
+    transition: opacity 220ms var(--ease-out), transform 380ms var(--ease-out);
   }
 
-  .browser-shell:hover .shot-img {
-    transform: scale(1.025);
+  .shot-img.is-swapping {
+    opacity: 0.35;
   }
 
-  .expand-chip {
+  .nav-arrow {
     position: absolute;
-    right: 12px;
-    bottom: 12px;
-    pointer-events: none;
-    padding: 0.28rem 0.65rem;
-    border-radius: var(--radius-pill);
-    background: rgba(7, 8, 13, 0.84);
-    border: 1px solid rgba(255, 255, 255, 0.16);
+    top: calc(50% + 17px);
+    transform: translateY(-50%);
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(7, 8, 13, 0.78);
     color: #f4f3ee;
-    font-size: 0.74rem;
-    font-weight: 500;
+    font-size: 1.15rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
     backdrop-filter: blur(8px);
-    opacity: 0.9;
+    transition: background-color var(--t-fast) var(--ease-out), border-color var(--t-fast) var(--ease-out);
+  }
+
+  .nav-arrow:hover {
+    background: rgba(7, 8, 13, 0.94);
+    border-color: var(--accent);
+  }
+
+  .nav-arrow.prev {
+    left: 12px;
+  }
+
+  .nav-arrow.next {
+    right: 12px;
+  }
+
+  .stage-caption-row {
+    margin-top: 0.85rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1.25rem;
   }
 
   .gallery-cap {
-    margin-top: 0.65rem;
-    font-size: 0.88rem;
+    font-size: 0.92rem;
     color: var(--text-muted);
+    max-width: 72ch;
+  }
+
+  .text-btn {
+    border: none;
+    background: transparent;
+    color: var(--accent);
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    min-height: 40px;
+    padding: 0 0.25rem;
+  }
+
+  .text-btn:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .thumb-strip {
+    margin-top: 0.95rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 0.7rem;
+  }
+
+  .thumb-btn {
+    padding: 0;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    border: 2px solid var(--border);
+    background: var(--surface-frame);
+    aspect-ratio: 16 / 10;
+    cursor: pointer;
+    opacity: 0.68;
+    transition: opacity var(--t-fast) var(--ease-out), border-color var(--t-fast) var(--ease-out);
+  }
+
+  .thumb-btn:hover,
+  .thumb-btn.is-active {
+    opacity: 1;
+    border-color: var(--accent);
+  }
+
+  .thumb-btn img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
   }
 
   .fs-dialog {
-    width: min(95vw, 1320px);
+    width: min(95vw, 1360px);
     max-height: 92svh;
     padding: 1rem;
     border-radius: var(--radius-lg);
@@ -169,7 +318,7 @@ const { items, galleryId } = Astro.props;
   }
 
   .fs-dialog::backdrop {
-    background: rgba(4, 5, 10, 0.86);
+    background: rgba(4, 5, 10, 0.9);
     backdrop-filter: blur(6px);
   }
 
@@ -182,60 +331,195 @@ const { items, galleryId } = Astro.props;
     margin-bottom: 0.85rem;
   }
 
+  .fs-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5rem 0.85rem;
+    min-width: 0;
+    flex: 1 1 260px;
+  }
+
+  .fs-count {
+    font-size: 0.78rem;
+    color: var(--accent);
+  }
+
   .fs-caption {
-    font-size: 0.92rem;
+    font-size: 0.9rem;
     color: var(--text-muted);
   }
 
+  .fs-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .fs-icon-btn,
+  .fs-zoom-btn,
   .fs-close {
-    min-height: 44px;
-    padding-inline: 1rem;
+    min-height: 40px;
+    padding-inline: 0.85rem;
   }
 
   .fs-media {
-    max-height: calc(92svh - 90px);
+    max-height: calc(92svh - 94px);
     overflow: auto;
     border-radius: var(--radius-sm);
     border: 1px solid var(--border);
     background: var(--bg);
+    cursor: zoom-in;
+  }
+
+  .fs-media.is-zoomed {
+    cursor: zoom-out;
   }
 
   .fs-media :global(img) {
     width: 100%;
     height: auto;
     display: block;
+    transition: width 220ms var(--ease-out);
+  }
+
+  .fs-media.is-zoomed :global(img) {
+    width: 175%;
+    max-width: none;
   }
 </style>
 
 <script>
   document.addEventListener('astro:page-load', () => {
     document.querySelectorAll<HTMLElement>('[data-gallery]').forEach((gallery) => {
-      const dialog = gallery.querySelector<HTMLDialogElement>('[data-lightbox-dialog]');
-      const media = gallery.querySelector<HTMLElement>('[data-lightbox-media]');
-      const cap = gallery.querySelector<HTMLElement>('[data-lightbox-caption]');
-      const closeBtn = gallery.querySelector<HTMLButtonElement>('[data-lightbox-close]');
-      let opener: HTMLButtonElement | null = null;
+      if (gallery.dataset.bound === 'true') return;
+      gallery.dataset.bound = 'true';
 
-      gallery.querySelectorAll<HTMLButtonElement>('[data-lightbox-open]').forEach((btn) => {
+      let items: Array<{ src: string; alt: string; caption: string }> = [];
+      try {
+        items = JSON.parse(gallery.dataset.items || '[]');
+      } catch {}
+      if (!items.length) return;
+
+      let idx = 0;
+      let zoomed = false;
+      let opener: HTMLElement | null = null;
+      let touchStartX = 0;
+
+      const mainImg = gallery.querySelector<HTMLImageElement>('[data-gallery-main-img]');
+      const capEl = gallery.querySelector<HTMLElement>('[data-gallery-caption]');
+      const counterEl = gallery.querySelector<HTMLElement>('[data-gallery-counter]');
+      const thumbs = Array.from(gallery.querySelectorAll<HTMLButtonElement>('[data-gallery-thumb]'));
+      const prevBtn = gallery.querySelector<HTMLButtonElement>('[data-gallery-prev]');
+      const nextBtn = gallery.querySelector<HTMLButtonElement>('[data-gallery-next]');
+      const swipeSurface = gallery.querySelector<HTMLElement>('[data-swipe-surface]');
+
+      const dialog = gallery.querySelector<HTMLDialogElement>('[data-lightbox-dialog]');
+      const fsMedia = gallery.querySelector<HTMLElement>('[data-lightbox-media]');
+      const fsCap = gallery.querySelector<HTMLElement>('[data-lightbox-caption]');
+      const fsCounter = gallery.querySelector<HTMLElement>('[data-fs-counter]');
+      const fsPrev = gallery.querySelector<HTMLButtonElement>('[data-fs-prev]');
+      const fsNext = gallery.querySelector<HTMLButtonElement>('[data-fs-next]');
+      const fsZoom = gallery.querySelector<HTMLButtonElement>('[data-fs-zoom]');
+      const fsClose = gallery.querySelector<HTMLButtonElement>('[data-lightbox-close]');
+
+      const renderFs = () => {
+        if (!fsMedia || !fsCap) return;
+        const item = items[idx];
+        fsMedia.innerHTML = '';
+        const img = document.createElement('img');
+        img.src = item.src;
+        img.alt = item.alt;
+        fsMedia.appendChild(img);
+        fsCap.textContent = item.caption;
+        if (fsCounter) fsCounter.textContent = `${idx + 1} / ${items.length}`;
+        fsMedia.classList.toggle('is-zoomed', zoomed);
+        if (fsZoom) {
+          fsZoom.setAttribute('aria-pressed', String(zoomed));
+          fsZoom.textContent = zoomed ? 'Reset' : 'Zoom';
+        }
+      };
+
+      const setIndex = (nextIdx: number) => {
+        idx = (nextIdx + items.length) % items.length;
+        const item = items[idx];
+        if (mainImg) {
+          mainImg.classList.add('is-swapping');
+          window.setTimeout(() => {
+            mainImg.src = item.src;
+            mainImg.alt = item.alt;
+            mainImg.classList.remove('is-swapping');
+          }, 90);
+        }
+        if (capEl) capEl.textContent = item.caption;
+        if (counterEl) counterEl.textContent = `${idx + 1} / ${items.length}`;
+        thumbs.forEach((t, i) => {
+          const active = i === idx;
+          t.classList.toggle('is-active', active);
+          t.setAttribute('aria-selected', String(active));
+        });
+        if (dialog?.open) {
+          zoomed = false;
+          renderFs();
+        }
+      };
+
+      thumbs.forEach((btn, i) => btn.addEventListener('click', () => setIndex(i)));
+      prevBtn?.addEventListener('click', () => setIndex(idx - 1));
+      nextBtn?.addEventListener('click', () => setIndex(idx + 1));
+
+      gallery.addEventListener('keydown', (e) => {
+        if (items.length <= 1) return;
+        if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          setIndex(idx + 1);
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          setIndex(idx - 1);
+        }
+      });
+
+      swipeSurface?.addEventListener('touchstart', (e) => {
+        touchStartX = e.changedTouches[0].clientX;
+      }, { passive: true });
+      swipeSurface?.addEventListener('touchend', (e) => {
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        if (Math.abs(dx) > 40) setIndex(idx + (dx < 0 ? 1 : -1));
+      }, { passive: true });
+
+      gallery.querySelectorAll<HTMLElement>('[data-lightbox-open]').forEach((btn) => {
         btn.addEventListener('click', () => {
-          if (!dialog || !media || !cap) return;
+          if (!dialog) return;
           opener = btn;
-          media.innerHTML = '';
-          const img = document.createElement('img');
-          img.src = btn.dataset.imgSrc ?? '';
-          img.alt = btn.dataset.imgAlt ?? '';
-          media.appendChild(img);
-          cap.textContent = btn.dataset.imgCaption ?? '';
+          zoomed = false;
+          renderFs();
           dialog.showModal();
-          closeBtn?.focus();
+          fsClose?.focus();
         });
       });
 
       const close = () => {
         dialog?.close();
+        zoomed = false;
         opener?.focus();
       };
-      closeBtn?.addEventListener('click', close);
+      fsClose?.addEventListener('click', close);
+      fsPrev?.addEventListener('click', () => setIndex(idx - 1));
+      fsNext?.addEventListener('click', () => setIndex(idx + 1));
+      fsZoom?.addEventListener('click', () => {
+        zoomed = !zoomed;
+        fsMedia?.classList.toggle('is-zoomed', zoomed);
+        fsZoom.setAttribute('aria-pressed', String(zoomed));
+        fsZoom.textContent = zoomed ? 'Reset' : 'Zoom';
+      });
+      fsMedia?.addEventListener('click', () => {
+        zoomed = !zoomed;
+        fsMedia.classList.toggle('is-zoomed', zoomed);
+        if (fsZoom) {
+          fsZoom.setAttribute('aria-pressed', String(zoomed));
+          fsZoom.textContent = zoomed ? 'Reset' : 'Zoom';
+        }
+      });
       dialog?.addEventListener('click', (e) => {
         if (e.target === dialog) close();
       });

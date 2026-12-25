@@ -20,6 +20,7 @@ import Balatro from './Balatro.astro';
         scale={1.08}
         detail={5}
         pixelSize={1.5}
+        maxDevicePixelRatio={1.5}
         opacity={0.88}
         lightOpacity={0.38}
         mouseInteraction
@@ -49,6 +50,7 @@ import Balatro from './Balatro.astro';
             sizes="(max-width: 639px) 62vw, (max-width: 959px) 320px, 380px"
             loading="eager"
             decoding="sync"
+            fetchpriority="high"
             class="portrait-photo"
           />
           <div class="portrait-sheen" data-portrait-sheen aria-hidden="true"></div>
@@ -74,6 +76,13 @@ import Balatro from './Balatro.astro';
     padding: 18px 18px 26px 18px;
   }
 
+  @media (max-width: 959px) and (min-width: 640px) {
+    .portrait-stage {
+      max-width: 280px;
+      padding: 12px 14px 18px 14px;
+    }
+  }
+
   @media (max-width: 639px) {
     .portrait-stage {
       max-width: 224px;
@@ -87,6 +96,13 @@ import Balatro from './Balatro.astro';
     z-index: 0;
     pointer-events: none;
     will-change: transform;
+  }
+
+  @media (max-width: 959px) and (min-width: 640px) {
+    .portrait-stage {
+      max-width: 280px;
+      padding: 12px 14px 18px 14px;
+    }
   }
 
   @media (max-width: 639px) {

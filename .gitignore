@@ -8,10 +8,15 @@ dist/
 .env.*
 !.env.example
 
-# Private research / local audits (keep out of public repo if pushing)
+# Private resume, photos, research & local briefs (keep locally, exclude from Git)
+Jeevan_L_Resume.pdf
+public/Jeevan_L_Resume.pdf
+profilepic.jpeg
 CONTENT_AUDIT.md
 PROJECT_RESEARCH.md
 Jeevan_Portfolio_Build*.md
+Jeevan_Portfolio_Redesign*.md
+Jeevan_Animations_GlowCursor*.md
 
 # Logs & OS artifacts
 *.log
@@ -19,22 +24,8 @@ Jeevan_Portfolio_Build*.md
 Thumbs.db
 desktop.ini
 
-# Test & Playwright outputs
+# Test, Playwright & Lighthouse outputs
 test-results/
 playwright-report/
 .lighthouseci/
 verification-screenshots/
-
-node_modules/
-dist/
-.astro/
-.env
-.env.*
-!.env.example
-verification-screenshots/
-CONTENT_AUDIT.md
-PROJECT_RESEARCH.md
-Jeevan_Animations_GlowCursor.md
-Jeevan_Portfolio_Build.md
-Jeevan_Portfolio_Redesign.md
-public/Jeevan_L_Resume.pdf

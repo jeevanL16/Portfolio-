@@ -52,15 +52,27 @@ export default function GlowCursorController() {
   useEffect(() => {
     if (!eligible || EffectComp || failed) return undefined;
     let active = true;
-    import('./GlowCursor.jsx')
-      .then((mod) => {
-        if (active) setEffectComp(() => mod.default);
-      })
-      .catch(() => {
-        if (active) setFailed(true);
-      });
+
+    const loadEffect = () => {
+      import('./GlowCursor.jsx')
+        .then((mod) => {
+          if (active) setEffectComp(() => mod.default);
+        })
+        .catch(() => {
+          if (active) setFailed(true);
+        });
+    };
+
+    // Load cursor WebGL2 shaders on first mouse/pen pointer interaction so initial paint stays instant
+    const onFirstPointer = (e) => {
+      if (e.pointerType === 'touch') return;
+      window.removeEventListener('pointermove', onFirstPointer);
+      loadEffect();
+    };
+    window.addEventListener('pointermove', onFirstPointer, { passive: true });
     return () => {
       active = false;
+      window.removeEventListener('pointermove', onFirstPointer);
     };
   }, [eligible, EffectComp, failed]);
 
