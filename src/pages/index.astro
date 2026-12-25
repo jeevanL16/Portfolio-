@@ -654,7 +654,7 @@ const nameChars = profile.name.split('');
   .projects-flow-band {
     position: relative;
     width: 100%;
-    height: clamp(270px, 34vw, 410px);
+    height: clamp(300px, 36vw, 415px);
     overflow: hidden;
     background: var(--bg);
   }
@@ -686,22 +686,24 @@ const nameChars = profile.name.split('');
   .flow-title-wrap::before {
     content: '';
     position: absolute;
-    inset: -38% -45% -34% -65%;
+    inset: -75% -120% -75% -100%;
     z-index: -1;
     pointer-events: none;
     background: radial-gradient(
-      ellipse 72% 72% at 44% 50%,
-      rgba(7, 8, 13, 0.92) 0%,
-      rgba(7, 8, 13, 0.72) 48%,
+      closest-side at 46% 50%,
+      rgba(7, 8, 13, 0.9) 0%,
+      rgba(7, 8, 13, 0.62) 52%,
+      rgba(7, 8, 13, 0.14) 80%,
       transparent 100%
     );
   }
 
   :global(html[data-theme='light']) .flow-title-wrap::before {
     background: radial-gradient(
-      ellipse 72% 72% at 44% 50%,
-      rgba(245, 246, 250, 0.96) 0%,
-      rgba(245, 246, 250, 0.8) 50%,
+      closest-side at 46% 50%,
+      rgba(245, 246, 250, 0.95) 0%,
+      rgba(245, 246, 250, 0.72) 52%,
+      rgba(245, 246, 250, 0.18) 80%,
       transparent 100%
     );
   }

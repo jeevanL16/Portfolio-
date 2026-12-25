@@ -342,6 +342,14 @@ html.theme-vt::view-transition-new(root) {
   mix-blend-mode: normal;
 }
 
+/* Snapshot the final target colors immediately during circular theme reveal */
+html.theme-vt,
+html.theme-vt *,
+html.theme-vt *::before,
+html.theme-vt *::after {
+  transition: none !important;
+}
+
 html.theme-vt::view-transition-new(root) {
   z-index: 9999;
 }

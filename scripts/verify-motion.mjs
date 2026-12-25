@@ -341,7 +341,7 @@ try {
     if (w === 320) await p.screenshot({ path: path.join(SHOT_DIR, 'v4-mobile-320-hero.png') });
     if (w === 390) {
       await p.screenshot({ path: path.join(SHOT_DIR, 'v4-mobile-390-hero.png') });
-      await p.evaluate(() => window.scrollTo({ top: document.getElementById('work').offsetTop - 16, behavior: 'instant' }));
+      await p.evaluate(() => window.scrollTo({ top: document.getElementById('work').offsetTop - 96, behavior: 'instant' }));
       await p.waitForTimeout(350);
       await p.screenshot({ path: path.join(SHOT_DIR, 'v4-mobile-390-work.png') });
       const visibleRows = await p.evaluate(() =>
