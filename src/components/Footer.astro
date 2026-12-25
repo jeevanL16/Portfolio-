@@ -1,0 +1,86 @@
+---
+import { profile } from '../data/profile';
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer section-divider">
+  <div class="container footer-inner">
+    <a href="#main-content" class="footer-brand">
+      <svg width="24" height="24" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="ft-jl-grad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="var(--accent)" />
+            <stop offset="100%" stop-color="var(--accent-violet)" />
+          </linearGradient>
+        </defs>
+        <rect width="64" height="64" rx="16" fill="var(--bg-elevated)" stroke="var(--border-strong)" stroke-width="2" />
+        <path d="M24 17 V39 C24 44.5 20.5 47 15.5 47" stroke="var(--text)" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="M35 17 V45 H49" stroke="url(#ft-jl-grad)" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+      <span>{profile.name}</span>
+      <span class="sr-only"> — Back to top</span>
+    </a>
+
+    <div class="footer-meta">
+      <a href="/projects/">Work</a>
+      <a href="/resume/">Resume</a>
+      {profile.github && (
+        <a href={profile.github} target="_blank" rel="noopener noreferrer">GitHub</a>
+      )}
+      {profile.linkedin && (
+        <a href={profile.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
+      )}
+      <span class="footer-copy">© {year} · {profile.location}</span>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    padding-block: 2rem 2.75rem;
+  }
+
+  .footer-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+  }
+
+  .footer-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-height: 44px;
+    text-decoration: none;
+    font-family: var(--font-display);
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .footer-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 1.35rem;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+  }
+
+  .footer-meta a {
+    text-decoration: none;
+    min-height: 36px;
+    display: inline-flex;
+    align-items: center;
+    transition: color var(--t-fast) var(--ease-out);
+  }
+
+  .footer-meta a:hover {
+    color: var(--accent);
+  }
+
+  .footer-copy {
+    color: var(--text-soft);
+  }
+</style>

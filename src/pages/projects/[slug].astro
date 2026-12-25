@@ -1,0 +1,734 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import BrowserFrameGallery from '../../components/BrowserFrameGallery.astro';
+import CloudDriftDemo from '../../components/CloudDriftDemo.astro';
+import CloudDriftCaseExplorer from '../../components/CloudDriftCaseExplorer.astro';
+import ArchitectureExplorer from '../../components/ArchitectureExplorer.astro';
+import ContactSection from '../../components/ContactSection.astro';
+import { caseStudyDetails } from '../../data/caseStudies';
+import { projectMedia } from '../../data/projectMedia';
+
+export async function getStaticPaths() {
+  const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+  const ordered = [
+    ...projects.filter((p) => p.data.slug === 'pipelineguard'),
+    ...projects.filter((p) => p.data.slug === 'clouddrift'),
+    ...projects.filter((p) => !['pipelineguard', 'clouddrift'].includes(p.data.slug)),
+  ];
+  return ordered.map((project, idx) => ({
+    params: { slug: project.data.slug },
+    props: {
+      project,
+      nextProject: ordered[(idx + 1) % ordered.length],
+    },
+  }));
+}
+
+const { project, nextProject } = Astro.props;
+const { Content } = await render(project);
+const detail = caseStudyDetails[project.data.slug];
+const media = projectMedia[project.data.slug];
+
+const statusLabel: Record<'verified' | 'simulation' | 'pending', string> = {
+  verified: 'Verified',
+  simulation: 'Offline / Lab',
+  pending: 'Pending',
+};
+---
+
+<BaseLayout
+  title={project.data.seoTitle}
+  description={project.data.seoDescription}
+  activeNav="projects"
+>
+  <article class="case-article">
+    <header class="case-header">
+      <div class="container">
+        <a class="link-arrow back-link" href="/projects/">← All projects</a>
+
+        <p class="case-kicker mono">{project.data.category} · {project.data.timeframe}</p>
+        <h1 class="case-h1">{project.data.title}</h1>
+        <p class="case-summary prose-measure">{project.data.summary}</p>
+
+        <dl class="case-meta-grid">
+          <div>
+            <dt>Project type</dt>
+            <dd>{project.data.projectType}</dd>
+          </div>
+          <div>
+            <dt>Personal contribution</dt>
+            <dd>{project.data.role}</dd>
+          </div>
+          <div>
+            <dt>Stack</dt>
+            <dd>{project.data.stack.join(' · ')}</dd>
+          </div>
+        </dl>
+
+        <div class="case-cta-row">
+          {project.data.repoUrl && (
+            <a class="btn-primary" href={project.data.repoUrl} target="_blank" rel="noopener noreferrer" data-magnetic>
+              View source on GitHub ↗
+            </a>
+          )}
+          {project.data.liveUrl && (
+            <a class="btn-secondary" href={project.data.liveUrl} target="_blank" rel="noopener noreferrer" data-magnetic>
+              {project.data.liveLabel ?? 'Open live demo'} ↗
+            </a>
+          )}
+          <a class="link-arrow" href="#verification">
+            Verified results <span class="arrow" aria-hidden="true">↓</span>
+          </a>
+        </div>
+
+        <!-- Hero real screenshot frame -->
+        <figure class="case-hero-frame">
+          <div class="hero-browser-bar" aria-hidden="true">
+            <span class="dots"><i></i><i></i><i></i></span>
+            <span class="bar-name mono">{media.browserLabel}</span>
+            <span class="bar-tag mono">{media.cover.badge}</span>
+          </div>
+          <img
+            src={media.cover.src}
+            alt={media.cover.alt}
+            width="1280"
+            height="800"
+            decoding="sync"
+            class="hero-shot"
+            style={`view-transition-name: shot-${project.data.slug};`}
+          />
+          <figcaption class="hero-cap">{media.cover.caption}</figcaption>
+        </figure>
+
+        <dl class="facts-strip">
+          {project.data.keyFacts.map((fact) => (
+            <div class="fact-item" data-reveal-cert>
+              <dt>{fact.label}</dt>
+              <dd class="fact-value">{fact.value}</dd>
+              {fact.note && <dd class="fact-note">{fact.note}</dd>}
+            </div>
+          ))}
+        </dl>
+      </div>
+    </header>
+
+    <!-- Problem & Context -->
+    <section class="case-section section-divider">
+      <div class="container split-grid">
+        <div class="split-head" data-reveal-heading>
+          <p class="section-eyebrow">Context</p>
+          <h2>{project.data.openingQuestion ?? 'Why this problem matters'}</h2>
+        </div>
+        <div class="split-body prose-stack">
+          <Content />
+          {detail.problemParagraphs.map((para) => <p>{para}</p>)}
+          <p class="motivation-callout">
+            <strong>Motivation:</strong> {detail.motivation}
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Real Screenshot Gallery -->
+    <section class="case-section section-divider">
+      <div class="container">
+        <div class="sec-head" data-reveal-heading>
+          <p class="section-eyebrow">Screenshots</p>
+          <h2 class="sub-h2">
+            {media.isPlaceholderCover ? 'Pending real captures' : 'Application screenshots & gallery'}
+          </h2>
+          <p class="section-subtitle">
+            {media.isPlaceholderCover
+              ? 'No public PNG/WebP screenshots exist in this repository yet. Replace the placeholder files listed in README.md with 1280×800 captures.'
+              : 'All captures below come directly from the public GitHub repository using synthetic or local demo datasets. Click any frame for fullscreen preview.'}
+          </p>
+        </div>
+        <BrowserFrameGallery items={media.gallery} galleryId={`gal-${project.data.slug}`} />
+      </div>
+    </section>
+
+    <!-- Interactive Explorer / CloudDrift Simulator -->
+    <section id="investigation" class="case-section section-divider">
+      <div class="container visual-stack">
+        <div data-reveal-heading>
+          <p class="section-eyebrow">Interactive walkthrough</p>
+          <h2 class="sub-h2">
+            {project.data.slug === 'clouddrift'
+              ? 'Try a sample configuration change'
+              : 'System architecture explorer'}
+          </h2>
+        </div>
+
+        {project.data.slug === 'clouddrift' && (
+          <div class="cd-interactive-stack">
+            <CloudDriftDemo />
+            <CloudDriftCaseExplorer />
+          </div>
+        )}
+
+        <div id="architecture">
+          <ArchitectureExplorer
+            id={`arch-${project.data.slug}`}
+            title={detail.archTitle}
+            caption={detail.archCaption}
+            stages={detail.stages}
+          />
+        </div>
+      </div>
+    </section>
+
+    <!-- Contribution & Solution -->
+    <section id="workflow-engine" class="case-section section-divider">
+      <div class="container split-grid">
+        <div class="split-head" data-reveal-heading>
+          <p class="section-eyebrow">Ownership</p>
+          <h2>{detail.contributionHeading}</h2>
+        </div>
+        <div class="split-body prose-stack">
+          <ul class="clean-bullets">
+            {detail.contributionItems.map((item) => <li>{item}</li>)}
+          </ul>
+          {detail.teamScopeItems && (
+            <div class="team-scope-box">
+              <p class="box-kicker">Team scope (credited separately)</p>
+              <ul class="clean-bullets">
+                {detail.teamScopeItems.map((item) => <li>{item}</li>)}
+              </ul>
+            </div>
+          )}
+          {project.data.teamNote && <p class="team-note">{project.data.teamNote}</p>}
+          <h3 class="inline-h3">How the solution works</h3>
+          {detail.solutionParagraphs.map((para) => <p>{para}</p>)}
+        </div>
+      </div>
+    </section>
+
+    <!-- Engineering Decisions -->
+    <section class="case-section section-divider">
+      <div class="container">
+        <div class="sec-head" data-reveal-heading>
+          <p class="section-eyebrow">Trade-offs</p>
+          <h2 class="sub-h2">Key engineering decisions</h2>
+        </div>
+        <ol class="decisions-list">
+          {detail.decisions.map((item, idx) => (
+            <li class="decision-row" data-reveal-cert>
+              <span class="decision-idx mono">0{idx + 1}</span>
+              <h3 class="decision-title">{item.title}</h3>
+              <div class="decision-body">
+                <p><strong>Decision:</strong> {item.decision}</p>
+                <p class="tradeoff-text"><strong>Trade-off:</strong> {item.tradeoff}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    <!-- Security Considerations -->
+    <section class="case-section section-divider">
+      <div class="container split-grid">
+        <div class="split-head" data-reveal-heading>
+          <p class="section-eyebrow">Security</p>
+          <h2>Defensive considerations</h2>
+        </div>
+        <div class="split-body">
+          <ul class="clean-bullets">
+            {detail.securityNotes.map((note) => <li>{note}</li>)}
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Verification Results -->
+    <section id="verification" class="case-section section-divider">
+      <div class="container">
+        <div class="sec-head" data-reveal-heading>
+          <p class="section-eyebrow">Evidence</p>
+          <h2 class="sub-h2">{detail.verificationTitle}</h2>
+        </div>
+        <div class="table-scroll">
+          <table class="verify-table">
+            <thead>
+              <tr>
+                <th scope="col">Check</th>
+                <th scope="col">Scope</th>
+                <th scope="col">Observed result</th>
+                <th scope="col">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {detail.verificationRows.map((row) => (
+                <tr>
+                  <td class="td-cat">{row.category}</td>
+                  <td class="td-scope mono">{row.scope}</td>
+                  <td class="td-res">{row.result}</td>
+                  <td>
+                    <span class="state-pill" data-state={row.status}>
+                      {statusLabel[row.status]}
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Limitations & Future Work -->
+    <section class="case-section section-divider">
+      <div class="container two-col-notes">
+        <div>
+          <p class="section-eyebrow">Boundaries</p>
+          <h2 class="notes-h2">Limitations</h2>
+          <ul class="clean-bullets">
+            {detail.limitations.map((item) => <li>{item}</li>)}
+          </ul>
+        </div>
+        <div>
+          <p class="section-eyebrow">Roadmap</p>
+          <h2 class="notes-h2">Future improvements</h2>
+          <ul class="clean-bullets">
+            {detail.futureWork.map((item) => <li>{item}</li>)}
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <nav class="next-project section-divider" aria-label="Next case study">
+      <div class="container next-inner">
+        <div>
+          <p class="section-eyebrow">Next project</p>
+          <a class="next-link" href={`/projects/${nextProject.data.slug}/`}>
+            <span class="next-title">{nextProject.data.title}</span>
+            <span class="next-arrow" aria-hidden="true">→</span>
+          </a>
+        </div>
+        <a class="btn-secondary" href="/projects/" data-magnetic>All projects</a>
+      </div>
+    </nav>
+  </article>
+
+  <ContactSection />
+</BaseLayout>
+
+<style>
+  .case-header {
+    padding-top: clamp(7rem, 10vw, 8.5rem);
+    padding-bottom: clamp(2.75rem, 5vw, 4rem);
+  }
+
+  .back-link {
+    margin-bottom: 1rem;
+  }
+
+  .case-kicker {
+    font-size: 0.8rem;
+    color: var(--accent);
+    margin-bottom: 0.45rem;
+  }
+
+  .case-h1 {
+    font-size: clamp(2.5rem, 5.5vw, 4.25rem);
+    font-weight: 700;
+    letter-spacing: -0.045em;
+    line-height: 1.02;
+  }
+
+  .case-summary {
+    margin-top: 1rem;
+    font-size: clamp(1.1rem, 1.65vw, 1.3rem);
+    color: var(--text-muted);
+    line-height: 1.55;
+  }
+
+  .case-meta-grid {
+    margin: 2rem 0 0;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem 2rem;
+    padding-block: 1.25rem;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+
+  @media (min-width: 780px) {
+    .case-meta-grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1.4fr);
+    }
+  }
+
+  .case-meta-grid dt {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-soft);
+    margin-bottom: 0.25rem;
+  }
+
+  .case-meta-grid dd {
+    margin: 0;
+    font-size: 0.94rem;
+    color: var(--text);
+  }
+
+  .case-cta-row {
+    margin-top: 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.35rem;
+  }
+
+  .case-hero-frame {
+    margin: 2.5rem 0 0;
+    border-radius: var(--radius-xl);
+    overflow: hidden;
+    background: var(--surface-frame);
+    border: 1px solid var(--border-strong);
+    box-shadow: var(--shadow-card);
+  }
+
+  .hero-browser-bar {
+    height: 36px;
+    padding-inline: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .dots {
+    display: inline-flex;
+    gap: 6px;
+  }
+
+  .dots i {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--border-strong);
+  }
+
+  .bar-name {
+    font-size: 0.74rem;
+    color: var(--text-muted);
+  }
+
+  .bar-tag {
+    font-size: 0.7rem;
+    color: var(--accent);
+  }
+
+  .hero-shot {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    display: block;
+  }
+
+  .hero-cap {
+    padding: 0.75rem 1.15rem;
+    font-size: 0.86rem;
+    color: var(--text-muted);
+    background: var(--bg-elevated);
+    border-top: 1px solid var(--border);
+  }
+
+  .facts-strip {
+    margin: 2.25rem 0 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 1rem;
+  }
+
+  .fact-item {
+    padding: 1.1rem 1.2rem;
+    border-radius: var(--radius-lg);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+  }
+
+  .fact-item dt {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    margin-bottom: 0.25rem;
+  }
+
+  .fact-value {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.38rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .fact-note {
+    margin: 0.3rem 0 0;
+    font-size: 0.8rem;
+    color: var(--text-soft);
+    line-height: 1.45;
+  }
+
+  .case-section {
+    padding-block: clamp(3.25rem, 6vw, 4.75rem);
+  }
+
+  .sec-head {
+    margin-bottom: 1.75rem;
+  }
+
+  .split-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.75rem 3rem;
+  }
+
+  @media (min-width: 900px) {
+    .split-grid {
+      grid-template-columns: minmax(0, 34fr) minmax(0, 66fr);
+    }
+  }
+
+  .split-head h2 {
+    font-size: clamp(1.45rem, 2.5vw, 1.95rem);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.16;
+  }
+
+  .prose-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    color: var(--text-muted);
+    font-size: 1rem;
+    line-height: 1.66;
+    max-width: 68ch;
+  }
+
+  .prose-stack :global(strong) {
+    color: var(--text);
+  }
+
+  .motivation-callout {
+    padding: 1rem 1.2rem;
+    border-left: 3px solid var(--accent);
+    background: var(--bg-elevated);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    color: var(--text);
+  }
+
+  .sub-h2 {
+    font-size: clamp(1.55rem, 2.7vw, 2.15rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+  }
+
+  .visual-stack,
+  .cd-interactive-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .clean-bullets {
+    padding-left: 1.2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    color: var(--text-muted);
+    font-size: 0.97rem;
+    line-height: 1.6;
+  }
+
+  .clean-bullets li::marker {
+    color: var(--accent);
+  }
+
+  .team-scope-box {
+    padding: 1.15rem 1.25rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+    background: var(--bg-elevated);
+  }
+
+  .box-kicker {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--accent-violet);
+    margin-bottom: 0.55rem;
+  }
+
+  .team-note {
+    font-size: 0.88rem;
+    color: var(--text-soft);
+  }
+
+  .inline-h3 {
+    margin-top: 0.7rem;
+    font-size: 1.25rem;
+    font-weight: 700;
+  }
+
+  .decisions-list {
+    list-style: none;
+    border-top: 1px solid var(--border);
+  }
+
+  .decision-row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.65rem 1.5rem;
+    padding-block: 1.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  @media (min-width: 820px) {
+    .decision-row {
+      grid-template-columns: 44px minmax(0, 1fr) minmax(0, 1.5fr);
+    }
+  }
+
+  .decision-idx {
+    font-size: 0.82rem;
+    color: var(--accent);
+  }
+
+  .decision-title {
+    font-size: 1.15rem;
+    font-weight: 700;
+  }
+
+  .decision-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    font-size: 0.95rem;
+    color: var(--text-muted);
+  }
+
+  .decision-body strong {
+    color: var(--text);
+  }
+
+  .table-scroll {
+    overflow-x: auto;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border);
+    background: var(--bg-elevated);
+  }
+
+  .verify-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 680px;
+    font-size: 0.93rem;
+  }
+
+  .verify-table th {
+    text-align: left;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-soft);
+    padding: 0.9rem 1.1rem;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .verify-table td {
+    padding: 0.95rem 1.1rem;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+    color: var(--text-muted);
+  }
+
+  .verify-table tr:last-child td {
+    border-bottom: none;
+  }
+
+  .td-cat {
+    color: var(--text) !important;
+    font-weight: 600;
+    width: 24%;
+  }
+
+  .td-scope {
+    font-size: 0.82rem;
+    width: 24%;
+  }
+
+  .td-res {
+    width: 40%;
+  }
+
+  .two-col-notes {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2.5rem;
+  }
+
+  @media (min-width: 820px) {
+    .two-col-notes {
+      grid-template-columns: 1fr 1fr;
+      gap: 3.5rem;
+    }
+  }
+
+  .notes-h2 {
+    margin-bottom: 1rem;
+    font-size: clamp(1.45rem, 2.5vw, 1.9rem);
+    font-weight: 700;
+  }
+
+  .next-project {
+    padding-block: clamp(2.75rem, 5vw, 4rem);
+  }
+
+  .next-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+
+  .next-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+    text-decoration: none;
+    color: var(--text);
+  }
+
+  .next-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.7rem, 3.6vw, 2.75rem);
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    transition: color var(--t-fast) var(--ease-out);
+  }
+
+  .next-arrow {
+    font-size: 1.65rem;
+    color: var(--accent);
+    transition: transform var(--t-fast) var(--ease-out);
+  }
+
+  .next-link:hover .next-title {
+    color: var(--accent);
+  }
+
+  .next-link:hover .next-arrow {
+    transform: translateX(6px);
+  }
+</style>

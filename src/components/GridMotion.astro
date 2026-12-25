@@ -1,0 +1,250 @@
+---
+export interface WallThumb {
+  src: string;
+  label?: string;
+}
+
+interface Props {
+  row1: WallThumb[];
+  row2: WallThumb[];
+  row3: WallThumb[];
+}
+
+const { row1, row2, row3 } = Astro.props;
+
+const rows = [
+  { items: row1, dir: 'left', duration: '48s', hideMobile: false },
+  { items: row2, dir: 'right', duration: '60s', hideMobile: false },
+  { items: row3, dir: 'left', duration: '54s', hideMobile: true },
+] as const;
+---
+
+<div class="gm-wall" data-gm-wall aria-hidden="true">
+  <div class="gm-rotator">
+    {rows.map((row) => (
+      <div class:list={['gm-row', { 'gm-hide-mobile': row.hideMobile }]}>
+        <div
+          class:list={['gm-track', `dir-${row.dir}`]}
+          style={`--gm-duration: ${row.duration};`}
+        >
+          {/* Two identical groups including final gap so translateX(-50%) hits exact seamless loop */}
+          {[0, 1].map(() => (
+            <div class="gm-group">
+              {row.items.map((item) => (
+                <div class="gm-tile">
+                  <img
+                    src={item.src}
+                    alt=""
+                    width="480"
+                    height="300"
+                    loading="lazy"
+                    decoding="async"
+                    draggable="false"
+                  />
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+    ))}
+  </div>
+
+  <!-- Restrained CSS spotlight fade layer (no extra WebGL canvas) -->
+  <div class="gm-spotlight" data-gm-spotlight></div>
+</div>
+
+<style>
+  .gm-wall {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    isolation: isolate;
+    --gm-gap: 14px;
+    --gm-tile-w: clamp(190px, 21vw, 290px);
+    --gm-mx: 50%;
+    --gm-my: 50%;
+    --gm-spot-alpha: 0;
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      transparent 0%,
+      rgba(0, 0, 0, 0.85) 14%,
+      #000 30%,
+      #000 72%,
+      rgba(0, 0, 0, 0.8) 88%,
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to bottom,
+      transparent 0%,
+      rgba(0, 0, 0, 0.85) 14%,
+      #000 30%,
+      #000 72%,
+      rgba(0, 0, 0, 0.8) 88%,
+      transparent 100%
+    );
+  }
+
+  .gm-rotator {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 140%;
+    min-width: 1400px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--gm-gap);
+    transform: translate(-50%, -50%) rotateZ(-8deg);
+    transform-origin: center center;
+  }
+
+  .gm-row {
+    width: 100%;
+    overflow: visible;
+  }
+
+  .gm-track {
+    display: flex;
+    width: max-content;
+    will-change: transform;
+  }
+
+  .gm-track.dir-left {
+    animation: gm-marquee-left var(--gm-duration) linear infinite;
+  }
+
+  .gm-track.dir-right {
+    animation: gm-marquee-right var(--gm-duration) linear infinite;
+  }
+
+  /* Pause wall smoothly on hover */
+  :global(.projects-flow-band:hover) .gm-track {
+    animation-play-state: paused;
+  }
+
+  .gm-group {
+    display: flex;
+    flex: none;
+    gap: var(--gm-gap);
+    padding-right: var(--gm-gap); /* Exact final gap matching inter-tile gap */
+  }
+
+  .gm-tile {
+    flex: none;
+    width: var(--gm-tile-w);
+    aspect-ratio: 16 / 10;
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: 0 10px 26px -14px rgba(0, 0, 0, 0.45);
+    opacity: 0.72;
+  }
+
+  :global(html[data-theme='light']) .gm-tile {
+    opacity: 0.86;
+    box-shadow: 0 8px 22px -14px rgba(15, 20, 35, 0.2);
+  }
+
+  .gm-tile img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  /* Subtle CSS spotlight brightening tiles right under the pointer */
+  .gm-spotlight {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(
+      340px circle at var(--gm-mx) var(--gm-my),
+      transparent 0%,
+      rgba(7, 8, 13, 0.42) 68%,
+      rgba(7, 8, 13, 0.56) 100%
+    );
+    opacity: 0.75;
+    transition: opacity 280ms var(--ease-out);
+  }
+
+  :global(html[data-theme='light']) .gm-spotlight {
+    background: radial-gradient(
+      340px circle at var(--gm-mx) var(--gm-my),
+      transparent 0%,
+      rgba(245, 246, 250, 0.16) 70%,
+      rgba(245, 246, 250, 0.32) 100%
+    );
+  }
+
+  @keyframes gm-marquee-left {
+    0% {
+      transform: translate3d(0, 0, 0);
+    }
+    100% {
+      transform: translate3d(-50%, 0, 0);
+    }
+  }
+
+  @keyframes gm-marquee-right {
+    0% {
+      transform: translate3d(-50%, 0, 0);
+    }
+    100% {
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  @media (max-width: 639px) {
+    .gm-wall {
+      --gm-gap: 10px;
+      --gm-tile-w: 168px;
+    }
+    .gm-rotator {
+      min-width: 780px;
+    }
+    .gm-hide-mobile {
+      display: none;
+    }
+    .gm-tile {
+      opacity: 0.62;
+    }
+    :global(html[data-theme='light']) .gm-tile {
+      opacity: 0.78;
+    }
+  }
+</style>
+
+<script>
+  let gmCleanup: Array<() => void> = [];
+
+  function initWallSpotlight() {
+    gmCleanup.forEach((f) => f());
+    gmCleanup = [];
+
+    const band = document.querySelector<HTMLElement>('.projects-flow-band');
+    const wall = document.querySelector<HTMLElement>('[data-gm-wall]');
+    if (!band || !wall) return;
+
+    const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    if (!finePointer) return;
+
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType === 'touch') return;
+      const rect = band.getBoundingClientRect();
+      wall.style.setProperty('--gm-mx', `${(e.clientX - rect.left).toFixed(1)}px`);
+      wall.style.setProperty('--gm-my', `${(e.clientY - rect.top).toFixed(1)}px`);
+    };
+
+    band.addEventListener('pointermove', onMove, { passive: true });
+    gmCleanup.push(() => band.removeEventListener('pointermove', onMove));
+  }
+
+  document.addEventListener('astro:page-load', initWallSpotlight);
+  document.addEventListener('astro:before-swap', () => {
+    gmCleanup.forEach((f) => f());
+    gmCleanup = [];
+  });
+</script>

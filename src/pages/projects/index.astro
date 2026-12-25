@@ -1,0 +1,392 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import GitHubActivity from '../../components/GitHubActivity.astro';
+import ContactSection from '../../components/ContactSection.astro';
+import { archiveRepos } from '../../data/archive';
+import { projectMedia } from '../../data/projectMedia';
+
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const ordered = [
+  ...projects.filter((p) => p.data.slug === 'pipelineguard'),
+  ...projects.filter((p) => p.data.slug === 'clouddrift'),
+  ...projects.filter((p) => !['pipelineguard', 'clouddrift'].includes(p.data.slug)),
+];
+const categories = ['All', 'Security', 'AI & RAG', 'Full-stack & Backend'] as const;
+---
+
+<BaseLayout
+  title="Work & Archive | Jeevan L"
+  description="Detailed case studies with real screenshots for PipelineGuard, CloudDrift, EVARA-RAG, and EventGenie, plus additional backend and academic repositories."
+  activeNav="projects"
+>
+  <section class="archive-page">
+    <div class="container">
+      <a class="link-arrow back-link" href="/">← Back to home</a>
+
+      <div class="page-head" data-reveal-heading>
+        <p class="section-eyebrow">Work &amp; repositories</p>
+        <h1 class="page-title">Projects &amp; archive</h1>
+        <p class="section-subtitle">
+          Four case studies featuring real repository screenshots, followed by supporting take-home assignments and academic projects.
+        </p>
+      </div>
+
+      <div class="filter-bar" role="group" aria-label="Filter projects by focus area" data-filter-bar>
+        {categories.map((cat, idx) => (
+          <button
+            type="button"
+            class:list={['filter-chip', { 'is-active': idx === 0 }]}
+            aria-pressed={idx === 0 ? 'true' : 'false'}
+            data-filter-value={cat}
+          >
+            {cat}
+          </button>
+        ))}
+        <span class="filter-count mono" data-filter-count aria-live="polite">
+          {ordered.length} case studies · {archiveRepos.length} archive repos
+        </span>
+      </div>
+
+      <div class="case-grid" data-filter-list>
+        {ordered.map((p) => {
+          const media = projectMedia[p.data.slug];
+          return (
+            <article class="archive-case-card" data-category={p.data.category} data-reveal-project>
+              <a href={`/projects/${p.data.slug}/`} class="card-thumb" style={`view-transition-name: shot-${p.data.slug};`}>
+                <img
+                  src={media.cover.src}
+                  alt={media.cover.alt}
+                  width="1280"
+                  height="800"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </a>
+              <div class="card-content">
+                <p class="card-meta mono">{p.data.category} · {p.data.timeframe}</p>
+                <h2 class="card-title">
+                  <a href={`/projects/${p.data.slug}/`}>{p.data.title}</a>
+                </h2>
+                <p class="card-role">{p.data.projectType} · {p.data.role}</p>
+                <p class="card-summary">{p.data.summary}</p>
+                <div class="card-actions">
+                  <a class="link-arrow" href={`/projects/${p.data.slug}/`}>
+                    View case study <span class="arrow" aria-hidden="true">→</span>
+                  </a>
+                  {p.data.repoUrl && (
+                    <a class="link-sub" href={p.data.repoUrl} target="_blank" rel="noopener noreferrer">
+                      GitHub ↗
+                    </a>
+                  )}
+                  {p.data.liveUrl && (
+                    <a class="link-sub" href={p.data.liveUrl} target="_blank" rel="noopener noreferrer">
+                      Live demo ↗
+                    </a>
+                  )}
+                </div>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+
+      <section id="archive" class="repos-block" aria-labelledby="repos-heading">
+        <div data-reveal-heading>
+          <p class="section-eyebrow">Archive</p>
+          <h2 id="repos-heading" class="repos-title">Additional public repositories</h2>
+          <p class="section-subtitle">
+            Take-home assignments and academic builds, listed separately from featured case studies.
+          </p>
+        </div>
+
+        <ul class="repos-list" data-archive-list>
+          {archiveRepos.map((repo) => (
+            <li class="repo-row" data-category={repo.category} data-reveal-cert>
+              <div class="repo-head">
+                <a href={repo.repoUrl} target="_blank" rel="noopener noreferrer" class="repo-name">
+                  {repo.name} <span aria-hidden="true">↗</span>
+                </a>
+                <span class="repo-type mono">{repo.typeLabel} · {repo.year}</span>
+              </div>
+              <p class="repo-summary">{repo.summary}</p>
+              <p class="repo-meta mono">{repo.stack.join(' · ')} — {repo.evidence}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <GitHubActivity />
+    </div>
+  </section>
+
+  <ContactSection />
+</BaseLayout>
+
+<style>
+  .archive-page {
+    padding-top: clamp(7rem, 10vw, 8.5rem);
+    padding-bottom: clamp(3.5rem, 6vw, 5rem);
+  }
+
+  .back-link {
+    margin-bottom: 1rem;
+  }
+
+  .page-head {
+    margin-bottom: 2.25rem;
+  }
+
+  .page-title {
+    font-size: clamp(2.4rem, 5vw, 3.85rem);
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    line-height: 1.04;
+  }
+
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.55rem;
+    margin-bottom: 2.25rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  :global(html:not(.js-ready)) .filter-bar {
+    display: none;
+  }
+
+  .filter-chip {
+    min-height: 44px;
+    padding: 0 1rem;
+    border-radius: var(--radius-pill);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    font-size: 0.88rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all var(--t-fast) var(--ease-out);
+  }
+
+  .filter-chip:hover {
+    color: var(--text);
+    border-color: var(--border-strong);
+  }
+
+  .filter-chip.is-active {
+    background: var(--accent-soft);
+    border-color: var(--border-accent);
+    color: var(--accent);
+  }
+
+  .filter-count {
+    margin-left: auto;
+    font-size: 0.78rem;
+    color: var(--text-soft);
+  }
+
+  .case-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.75rem;
+  }
+
+  @media (min-width: 860px) {
+    .case-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .archive-case-card {
+    border-radius: var(--radius-xl);
+    overflow: hidden;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    transition: border-color var(--t-fast) var(--ease-out);
+  }
+
+  .archive-case-card:hover {
+    border-color: var(--border-accent);
+  }
+
+  .archive-case-card[hidden],
+  .repo-row[hidden] {
+    display: none;
+  }
+
+  .card-thumb {
+    display: block;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background: var(--surface-frame);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .card-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 380ms var(--ease-out);
+  }
+
+  .archive-case-card:hover .card-thumb img {
+    transform: scale(1.03);
+  }
+
+  .card-content {
+    padding: 1.35rem 1.45rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    flex: 1;
+  }
+
+  .card-meta {
+    font-size: 0.76rem;
+    color: var(--accent);
+  }
+
+  .card-title {
+    font-size: 1.45rem;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+  }
+
+  .card-title a {
+    text-decoration: none;
+  }
+
+  .card-role {
+    font-size: 0.88rem;
+    color: var(--text-soft);
+  }
+
+  .card-summary {
+    font-size: 0.94rem;
+    color: var(--text-muted);
+    line-height: 1.58;
+  }
+
+  .card-actions {
+    margin-top: auto;
+    padding-top: 0.6rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 1.25rem;
+  }
+
+  .link-sub {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    text-decoration: none;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .link-sub:hover {
+    color: var(--text);
+  }
+
+  .repos-block {
+    margin-top: clamp(4rem, 7vw, 5.5rem);
+  }
+
+  .repos-title {
+    font-size: clamp(1.6rem, 2.8vw, 2.2rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+  }
+
+  .repos-list {
+    list-style: none;
+    margin-top: 1.75rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .repo-row {
+    padding-block: 1.35rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .repo-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.3rem 1rem;
+  }
+
+  .repo-name {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .repo-name:hover {
+    color: var(--accent);
+  }
+
+  .repo-type {
+    font-size: 0.78rem;
+    color: var(--text-soft);
+  }
+
+  .repo-summary {
+    margin-top: 0.35rem;
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    max-width: 72ch;
+  }
+
+  .repo-meta {
+    margin-top: 0.4rem;
+    font-size: 0.78rem;
+    color: var(--accent);
+  }
+</style>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const chips = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-filter-value]'));
+    const caseRows = Array.from(document.querySelectorAll<HTMLElement>('[data-filter-list] > [data-category]'));
+    const archiveRows = Array.from(document.querySelectorAll<HTMLElement>('[data-archive-list] > [data-category]'));
+    const countEl = document.querySelector<HTMLElement>('[data-filter-count]');
+
+    chips.forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const value = chip.dataset.filterValue ?? 'All';
+        chips.forEach((c) => {
+          const active = c === chip;
+          c.classList.toggle('is-active', active);
+          c.setAttribute('aria-pressed', String(active));
+        });
+
+        let vc = 0;
+        caseRows.forEach((r) => {
+          const show = value === 'All' || r.dataset.category === value;
+          r.hidden = !show;
+          if (show) vc++;
+        });
+        let va = 0;
+        archiveRows.forEach((r) => {
+          const show = value === 'All' || r.dataset.category === value;
+          r.hidden = !show;
+          if (show) va++;
+        });
+        if (countEl) {
+          countEl.textContent = `${vc} case ${vc === 1 ? 'study' : 'studies'} · ${va} archive ${va === 1 ? 'repo' : 'repos'}`;
+        }
+      });
+    });
+  });
+</script>

@@ -1,0 +1,245 @@
+---
+import type { ProjectScreenshot } from '../data/projectMedia';
+
+interface Props {
+  items: ProjectScreenshot[];
+  galleryId: string;
+}
+
+const { items, galleryId } = Astro.props;
+---
+
+<div class="gallery-root" data-gallery={galleryId}>
+  <div class:list={['gallery-grid', { 'is-single': items.length === 1 }]}>
+    {items.map((item, idx) => (
+      <figure class="gallery-figure">
+        <div class="browser-shell">
+          <div class="browser-bar" aria-hidden="true">
+            <span class="win-dots"><i></i><i></i><i></i></span>
+            <span class="bar-badge">{item.badge}</span>
+          </div>
+          <button
+            type="button"
+            class="shot-btn"
+            data-lightbox-open
+            data-img-src={item.src}
+            data-img-alt={item.alt}
+            data-img-caption={item.caption}
+          >
+            <img
+              src={item.src}
+              alt={item.alt}
+              width="1280"
+              height="800"
+              loading={idx === 0 ? 'eager' : 'lazy'}
+              decoding={idx === 0 ? 'sync' : 'async'}
+              class="shot-img"
+            />
+            <span class="sr-only">Open fullscreen preview: {item.caption}</span>
+          </button>
+          <span class="expand-chip" aria-hidden="true">Fullscreen ↗</span>
+        </div>
+        <figcaption class="gallery-cap">{item.caption}</figcaption>
+      </figure>
+    ))}
+  </div>
+
+  <dialog class="fs-dialog" data-lightbox-dialog aria-label="Fullscreen screenshot preview">
+    <div class="fs-bar">
+      <p class="fs-caption" data-lightbox-caption></p>
+      <button type="button" class="btn-secondary fs-close" data-lightbox-close>Close</button>
+    </div>
+    <div class="fs-media" data-lightbox-media></div>
+  </dialog>
+</div>
+
+<style>
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  @media (min-width: 820px) {
+    .gallery-grid:not(.is-single) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .gallery-figure {
+    margin: 0;
+  }
+
+  .browser-shell {
+    position: relative;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    background: var(--surface-frame);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-card);
+    transition: border-color var(--t-fast) var(--ease-out);
+  }
+
+  .browser-shell:hover {
+    border-color: var(--border-accent);
+  }
+
+  .browser-bar {
+    height: 32px;
+    padding-inline: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--bg-elevated);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .win-dots {
+    display: inline-flex;
+    gap: 5px;
+  }
+
+  .win-dots i {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--border-strong);
+  }
+
+  .bar-badge {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--text-muted);
+  }
+
+  .shot-btn {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: none;
+    background: var(--surface-frame);
+    cursor: zoom-in;
+    overflow: hidden;
+    aspect-ratio: 16 / 10;
+  }
+
+  .shot-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 380ms var(--ease-out);
+  }
+
+  .browser-shell:hover .shot-img {
+    transform: scale(1.025);
+  }
+
+  .expand-chip {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    pointer-events: none;
+    padding: 0.28rem 0.65rem;
+    border-radius: var(--radius-pill);
+    background: rgba(7, 8, 13, 0.84);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #f4f3ee;
+    font-size: 0.74rem;
+    font-weight: 500;
+    backdrop-filter: blur(8px);
+    opacity: 0.9;
+  }
+
+  .gallery-cap {
+    margin-top: 0.65rem;
+    font-size: 0.88rem;
+    color: var(--text-muted);
+  }
+
+  .fs-dialog {
+    width: min(95vw, 1320px);
+    max-height: 92svh;
+    padding: 1rem;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-strong);
+    background: var(--bg-elevated);
+    color: var(--text);
+    box-shadow: 0 36px 90px rgba(0, 0, 0, 0.85);
+  }
+
+  .fs-dialog::backdrop {
+    background: rgba(4, 5, 10, 0.86);
+    backdrop-filter: blur(6px);
+  }
+
+  .fs-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .fs-caption {
+    font-size: 0.92rem;
+    color: var(--text-muted);
+  }
+
+  .fs-close {
+    min-height: 44px;
+    padding-inline: 1rem;
+  }
+
+  .fs-media {
+    max-height: calc(92svh - 90px);
+    overflow: auto;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--bg);
+  }
+
+  .fs-media :global(img) {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+</style>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    document.querySelectorAll<HTMLElement>('[data-gallery]').forEach((gallery) => {
+      const dialog = gallery.querySelector<HTMLDialogElement>('[data-lightbox-dialog]');
+      const media = gallery.querySelector<HTMLElement>('[data-lightbox-media]');
+      const cap = gallery.querySelector<HTMLElement>('[data-lightbox-caption]');
+      const closeBtn = gallery.querySelector<HTMLButtonElement>('[data-lightbox-close]');
+      let opener: HTMLButtonElement | null = null;
+
+      gallery.querySelectorAll<HTMLButtonElement>('[data-lightbox-open]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (!dialog || !media || !cap) return;
+          opener = btn;
+          media.innerHTML = '';
+          const img = document.createElement('img');
+          img.src = btn.dataset.imgSrc ?? '';
+          img.alt = btn.dataset.imgAlt ?? '';
+          media.appendChild(img);
+          cap.textContent = btn.dataset.imgCaption ?? '';
+          dialog.showModal();
+          closeBtn?.focus();
+        });
+      });
+
+      const close = () => {
+        dialog?.close();
+        opener?.focus();
+      };
+      closeBtn?.addEventListener('click', close);
+      dialog?.addEventListener('click', (e) => {
+        if (e.target === dialog) close();
+      });
+      dialog?.addEventListener('cancel', () => opener?.focus());
+    });
+  });
+</script>

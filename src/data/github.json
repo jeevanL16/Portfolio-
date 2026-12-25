@@ -1,0 +1,109 @@
+{
+  "username": "jeevanL16",
+  "profileUrl": "https://github.com/jeevanL16",
+  "fetchedAt": "2026-12-25",
+  "publicRepos": 9,
+  "originalRepos": 9,
+  "forkedRepos": 0,
+  "totalStars": 2,
+  "accountCreated": "2025-04-28",
+  "recentEventsWindowCount": 44,
+  "eventCounts": {
+    "PublicEvent": 2,
+    "PushEvent": 35,
+    "ReleaseEvent": 2,
+    "CreateEvent": 4,
+    "WatchEvent": 1
+  },
+  "languages": [
+    {
+      "name": "Python",
+      "bytes": 2271097,
+      "share": 66.0
+    },
+    {
+      "name": "TypeScript",
+      "bytes": 816984,
+      "share": 23.7
+    },
+    {
+      "name": "JavaScript",
+      "bytes": 146163,
+      "share": 4.2
+    },
+    {
+      "name": "CSS",
+      "bytes": 145916,
+      "share": 4.2
+    },
+    {
+      "name": "HTML",
+      "bytes": 33763,
+      "share": 1.0
+    }
+  ],
+  "featured": [
+    {
+      "name": "CloudDrift",
+      "htmlUrl": "https://github.com/jeevanL16/CloudDrift",
+      "language": "Python",
+      "stars": 0,
+      "forks": 0,
+      "pushedAt": "2026-12-24",
+      "license": "MIT"
+    },
+    {
+      "name": "pipelineguard",
+      "htmlUrl": "https://github.com/jeevanL16/pipelineguard",
+      "language": "Python",
+      "stars": 2,
+      "forks": 0,
+      "pushedAt": "2026-12-17",
+      "license": null
+    },
+    {
+      "name": "EVARA-RAG",
+      "htmlUrl": "https://github.com/jeevanL16/EVARA-RAG",
+      "language": "Python",
+      "stars": 0,
+      "forks": 0,
+      "pushedAt": "2026-06-19",
+      "license": null
+    },
+    {
+      "name": "eventgenie",
+      "htmlUrl": "https://github.com/jeevanL16/eventgenie",
+      "language": "Python",
+      "stars": 0,
+      "forks": 0,
+      "pushedAt": "2026-11-01",
+      "license": null
+    }
+  ],
+  "recentPushes": [
+    {
+      "name": "CloudDrift",
+      "htmlUrl": "https://github.com/jeevanL16/CloudDrift",
+      "language": "Python",
+      "pushedAt": "2026-12-24"
+    },
+    {
+      "name": "pipelineguard",
+      "htmlUrl": "https://github.com/jeevanL16/pipelineguard",
+      "language": "Python",
+      "pushedAt": "2026-12-17"
+    },
+    {
+      "name": "Campus-Placement-Drive-Student-Eligibility-Tracker-University-Career-Services-",
+      "htmlUrl": "https://github.com/jeevanL16/Campus-Placement-Drive-Student-Eligibility-Tracker-University-Career-Services-",
+      "language": "Python",
+      "pushedAt": "2026-12-05"
+    },
+    {
+      "name": "eventgenie",
+      "htmlUrl": "https://github.com/jeevanL16/eventgenie",
+      "language": "Python",
+      "pushedAt": "2026-11-01"
+    }
+  ]
+}

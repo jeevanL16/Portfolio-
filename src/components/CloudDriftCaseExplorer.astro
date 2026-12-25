@@ -1,0 +1,266 @@
+---
+// Interactive offline comparison strictly for the CloudDrift case study page.
+// Lets reviewers inspect both EC2 security group drift (CD-SG-001)
+// and IAM inline policy addition (CD-IAM-004) with redacted sample payloads.
+---
+
+<section class="diff-explorer" data-diff-explorer aria-label="Interactive CloudDrift sample drift comparison">
+  <div class="explorer-bar">
+    <div role="tablist" aria-label="Sample finding scenarios" class="scenario-tabs">
+      <button
+        type="button"
+        role="tab"
+        id="cd-scen-sg-tab"
+        aria-selected="true"
+        aria-controls="cd-scen-sg-panel"
+        class="scenario-tab is-active"
+        data-scen-tab="0"
+      >
+        EC2 Security Group · CD-SG-001
+      </button>
+      <button
+        type="button"
+        role="tab"
+        id="cd-scen-iam-tab"
+        aria-selected="false"
+        aria-controls="cd-scen-iam-panel"
+        tabindex="-1"
+        class="scenario-tab"
+        data-scen-tab="1"
+      >
+        IAM Inline Policy · CD-IAM-004
+      </button>
+    </div>
+    <span class="mono sample-tag">Offline sample data · Redacted</span>
+  </div>
+
+  <!-- Scenario 1: EC2 Security Group -->
+  <div role="tabpanel" id="cd-scen-sg-panel" aria-labelledby="cd-scen-sg-tab" data-scen-panel="0" class="scen-panel">
+    <div class="diff-cols">
+      <div class="diff-pane">
+        <p class="pane-title mono is-base">Approved baseline</p>
+        <pre class="code-box"><code>&#123;
+  "direction": "ingress",
+  "protocol": "tcp",
+  "port_range": "22",
+  "cidr_ipv4": "10.0.0.0/24"
+&#125;</code></pre>
+      </div>
+      <div class="diff-pane">
+        <p class="pane-title mono is-drift">Observed state · Drift detected</p>
+        <pre class="code-box is-drift-box"><code>&#123;
+  "direction": "ingress",
+  "protocol": "tcp",
+  "port_range": "22",
+<mark>  "cidr_ipv4": "0.0.0.0/0"</mark>
+&#125;</code></pre>
+      </div>
+    </div>
+    <p class="scen-note">
+      <strong>What a reviewer checks next:</strong> Does CloudTrail Event History contain a matching <code>AuthorizeSecurityGroupIngress</code> event inside the observation window? If an event is delayed or missing, CloudDrift reports <strong>unknown</strong> or <strong>ambiguous</strong> attribution instead of guessing an actor or timestamp. Broad ingress describes configured scope — routing and attached workloads determine reachability.
+    </p>
+  </div>
+
+  <!-- Scenario 2: IAM Inline Policy -->
+  <div role="tabpanel" id="cd-scen-iam-panel" aria-labelledby="cd-scen-iam-tab" data-scen-panel="1" hidden class="scen-panel">
+    <div class="diff-cols">
+      <div class="diff-pane">
+        <p class="pane-title mono is-base">Approved baseline (isolated role)</p>
+        <pre class="code-box"><code>&#123;
+  "inline_policies": &#123;
+    "baseline-deny": "Effect: Deny"
+  &#125;,
+  "boundary": "CloudDriftLabDenyAllBoundary"
+&#125;</code></pre>
+      </div>
+      <div class="diff-pane">
+        <p class="pane-title mono is-drift">Observed state · CD-IAM-004 (Medium)</p>
+        <pre class="code-box is-drift-box"><code>&#123;
+  "inline_policies": &#123;
+    "baseline-deny": "Effect: Deny",
+<mark>    "added-inline-read": "Allow iam:ListRoles"</mark>
+  &#125;,
+  "boundary": "CloudDriftLabDenyAllBoundary"
+&#125;</code></pre>
+      </div>
+    </div>
+    <p class="scen-note">
+      <strong>What happened in the controlled Dec 24, 2026 drill:</strong> One approved <code>PutRolePolicy</code> call added an inline document to the isolated lab role. CloudDrift detected <code>CD-IAM-004</code>, matched the <code>us-east-1</code> CloudTrail event to the write request ID, and preserved the nuance that effective permissions stayed blocked by the explicit deny-all boundary and deny-only trust policy.
+    </p>
+  </div>
+</section>
+
+<style>
+  .diff-explorer {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    padding: clamp(1.15rem, 2.5vw, 1.65rem);
+    box-shadow: var(--shadow-card);
+  }
+
+  .explorer-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+    margin-bottom: 1.15rem;
+  }
+
+  .scenario-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .scenario-tab {
+    min-height: 44px;
+    padding: 0.5rem 0.95rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+    font-size: 0.86rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+      border-color var(--t-fast) var(--ease-out),
+      background-color var(--t-fast) var(--ease-out),
+      color var(--t-fast) var(--ease-out);
+  }
+
+  .scenario-tab:hover {
+    color: var(--text);
+    border-color: var(--border-strong);
+  }
+
+  .scenario-tab.is-active {
+    border-color: var(--drift-border);
+    background: var(--drift-soft);
+    color: var(--drift);
+    font-weight: 600;
+  }
+
+  .sample-tag {
+    font-size: 0.75rem;
+    color: var(--text-soft);
+  }
+
+  .diff-cols {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  @media (min-width: 720px) {
+    .diff-cols {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .pane-title {
+    font-size: 0.75rem;
+    font-weight: 600;
+    margin-bottom: 0.45rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .pane-title.is-base {
+    color: var(--accent);
+  }
+
+  .pane-title.is-drift {
+    color: var(--drift);
+  }
+
+  .code-box {
+    margin: 0;
+    padding: 1rem 1.05rem;
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    overflow-x: auto;
+    font-family: var(--font-mono);
+    font-size: 0.84rem;
+    line-height: 1.6;
+    color: var(--text);
+  }
+
+  .is-drift-box {
+    border-color: var(--drift-border);
+  }
+
+  .code-box mark {
+    background: var(--drift-soft);
+    color: var(--drift);
+    font-weight: 600;
+    padding: 0.08rem 0.25rem;
+    border-radius: 4px;
+    display: inline-block;
+    width: calc(100% + 0.4rem);
+    margin-left: -0.2rem;
+  }
+
+  .scen-note {
+    margin-top: 1.05rem;
+    font-size: 0.92rem;
+    line-height: 1.62;
+    color: var(--text-muted);
+    max-width: 68ch;
+  }
+
+  .scen-note strong {
+    color: var(--text);
+  }
+
+  .scen-note code {
+    font-size: 0.84rem;
+    color: var(--accent);
+  }
+
+  :global(html:not(.js-ready)) .scen-panel[hidden] {
+    display: block;
+    margin-top: 1.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border);
+  }
+</style>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    document.querySelectorAll<HTMLElement>('[data-diff-explorer]').forEach((root) => {
+      if (root.dataset.bound === 'true') return;
+      root.dataset.bound = 'true';
+
+      const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-scen-tab]'));
+      const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-scen-panel]'));
+
+      const select = (idx: number, focus = false) => {
+        tabs.forEach((t, i) => {
+          const active = i === idx;
+          t.setAttribute('aria-selected', String(active));
+          t.tabIndex = active ? 0 : -1;
+          t.classList.toggle('is-active', active);
+          if (active && focus) t.focus();
+        });
+        panels.forEach((p, i) => {
+          p.hidden = i !== idx;
+        });
+      };
+
+      tabs.forEach((t, i) => {
+        t.addEventListener('click', () => select(i));
+        t.addEventListener('keydown', (e) => {
+          if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+            e.preventDefault();
+            const dir = e.key === 'ArrowRight' ? 1 : -1;
+            const next = (i + dir + tabs.length) % tabs.length;
+            select(next, true);
+          }
+        });
+      });
+    });
+  });
+</script>

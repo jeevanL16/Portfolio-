@@ -1,0 +1,231 @@
+---
+import { Image } from 'astro:assets';
+import portraitImg from '../assets/images/jeevan-portrait.webp';
+import Balatro from './Balatro.astro';
+---
+
+<div class="portrait-stage" data-portrait-stage>
+  <!-- Independent background layer (Balatro swirl + CSS fallback aura) -->
+  <div class="portrait-bg-layer" data-portrait-bg aria-hidden="true">
+    <div class="portrait-balatro">
+      <Balatro
+        color1="#5593FF"
+        color2="#7C5CFF"
+        color3="#07080D"
+        lightColor3="#F5F6FA"
+        contrast={3.1}
+        lighting={0.28}
+        swirl={0.32}
+        speed={0.65}
+        scale={1.08}
+        detail={5}
+        pixelSize={1.5}
+        opacity={0.88}
+        lightOpacity={0.38}
+        mouseInteraction
+        clickSwirl
+        intro
+        syncTheme
+      />
+    </div>
+    <div class="portrait-aura"></div>
+  </div>
+
+  <!-- Separate wrapper 1: Entrance transform (y, scale, rotate) -->
+  <div class="portrait-entrance" data-portrait-entrance>
+    <!-- Offset decorative rim shifting up to 8px independently on desktop pointer -->
+    <div class="portrait-back-plane" data-portrait-back aria-hidden="true"></div>
+
+    <!-- Separate wrapper 2: Gentle idle float -->
+    <div class="portrait-float" data-portrait-float>
+      <!-- Separate wrapper 3: Pointer 3D tilt (clamped within ±5 deg) -->
+      <div class="portrait-tilt" data-portrait-tilt>
+        <!-- Separate wrapper 4: Image crop & surface framing (face undistorted) -->
+        <div class="portrait-surface">
+          <Image
+            src={portraitImg}
+            alt="Portrait of Jeevan L"
+            widths={[360, 560, 760, 960]}
+            sizes="(max-width: 639px) 62vw, (max-width: 959px) 320px, 380px"
+            loading="eager"
+            decoding="sync"
+            class="portrait-photo"
+          />
+          <div class="portrait-sheen" data-portrait-sheen aria-hidden="true"></div>
+          <div class="portrait-vignette" aria-hidden="true"></div>
+        </div>
+
+        <div class="portrait-depth-chip" aria-hidden="true">
+          <span class="chip-dot"></span>
+          <span>Bengaluru, India</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .portrait-stage {
+    position: relative;
+    width: 100%;
+    max-width: 390px;
+    margin-inline: auto;
+    perspective: 1150px;
+    padding: 18px 18px 26px 18px;
+  }
+
+  @media (max-width: 639px) {
+    .portrait-stage {
+      max-width: 224px;
+      padding: 8px 10px 14px 10px;
+    }
+  }
+
+  .portrait-bg-layer {
+    position: absolute;
+    inset: -34% -58% -24% -58%;
+    z-index: 0;
+    pointer-events: none;
+    will-change: transform;
+  }
+
+  @media (max-width: 639px) {
+    .portrait-bg-layer {
+      inset: -26% -50% -20% -50%;
+    }
+  }
+
+  .portrait-balatro {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    -webkit-mask-image: radial-gradient(closest-side at 50% 50%, #000 24%, rgba(0, 0, 0, 0.56) 52%, rgba(0, 0, 0, 0.14) 78%, transparent 98%);
+    mask-image: radial-gradient(closest-side at 50% 50%, #000 24%, rgba(0, 0, 0, 0.56) 52%, rgba(0, 0, 0, 0.14) 78%, transparent 98%);
+    opacity: 0.94;
+  }
+
+  .portrait-stage:has([data-balatro][data-webgl='ready']) .portrait-aura {
+    opacity: 0.22;
+  }
+
+  .portrait-aura {
+    position: absolute;
+    inset: 20%;
+    background:
+      radial-gradient(circle at 30% 25%, var(--ambient-1), transparent 56%),
+      radial-gradient(circle at 75% 75%, var(--ambient-2), transparent 58%);
+    filter: blur(36px);
+    opacity: 0.9;
+    animation: ambient-drift 10s ease-in-out infinite;
+    transition: opacity 420ms var(--ease-out);
+  }
+
+  .portrait-entrance {
+    position: relative;
+    z-index: 1;
+    transform-style: preserve-3d;
+  }
+
+  .portrait-back-plane {
+    position: absolute;
+    top: 14px;
+    right: -12px;
+    bottom: -14px;
+    left: 16px;
+    border-radius: 24px;
+    background: linear-gradient(155deg, rgba(85, 147, 255, 0.14), rgba(139, 123, 255, 0.08) 55%, rgba(17, 21, 33, 0.45));
+    border: 1px solid var(--border-accent);
+    pointer-events: none;
+    z-index: 0;
+    will-change: transform;
+  }
+
+  .portrait-float {
+    position: relative;
+    z-index: 1;
+    transform-style: preserve-3d;
+    will-change: transform;
+  }
+
+  .portrait-tilt {
+    position: relative;
+    transform-style: preserve-3d;
+    will-change: transform;
+  }
+
+  .portrait-surface {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    border-radius: 22px;
+    overflow: hidden;
+    background: var(--surface);
+    box-shadow: var(--shadow-portrait);
+    transform: translateZ(0);
+  }
+
+  .portrait-photo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 8%;
+    display: block;
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+
+  .portrait-sheen {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 320ms var(--ease-out);
+    background: radial-gradient(
+      340px circle at var(--sx, 50%) var(--sy, 30%),
+      rgba(255, 255, 255, 0.2),
+      transparent 60%
+    );
+    mix-blend-mode: soft-light;
+  }
+
+  .portrait-vignette {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      to top,
+      rgba(7, 8, 13, 0.42) 0%,
+      transparent 34%,
+      transparent 82%,
+      rgba(85, 147, 255, 0.08) 100%
+    );
+  }
+
+  .portrait-depth-chip {
+    position: absolute;
+    left: 16px;
+    bottom: 16px;
+    transform: translateZ(24px);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.4rem 0.8rem;
+    border-radius: var(--radius-pill);
+    background: rgba(9, 12, 20, 0.72);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #f4f3ee;
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    pointer-events: none;
+  }
+
+  .chip-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+</style>

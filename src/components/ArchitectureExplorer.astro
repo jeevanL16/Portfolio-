@@ -1,0 +1,367 @@
+---
+export interface ArchStage {
+  id: string;
+  step: string;
+  label: string;
+  sublabel: string;
+  accent?: 'mint' | 'amber' | 'neutral';
+  detail: string;
+  evidence: string;
+}
+
+interface Props {
+  id: string;
+  title: string;
+  caption: string;
+  stages: ArchStage[];
+}
+
+const { id, title, caption, stages } = Astro.props;
+---
+
+<div class="arch-explorer" data-arch-explorer id={id}>
+  <div class="arch-head">
+    <h3 class="arch-title">{title}</h3>
+    <span class="arch-hint mono">Select a stage (or use Arrow keys)</span>
+  </div>
+
+  <!-- Interactive connected stage strip -->
+  <div
+    class="arch-track"
+    role="tablist"
+    aria-label={`${title} pipeline stages`}
+  >
+    {stages.map((stage, idx) => (
+      <div class="arch-step-wrap">
+        <button
+          type="button"
+          role="tab"
+          id={`${id}-tab-${stage.id}`}
+          aria-selected={idx === 0 ? 'true' : 'false'}
+          aria-controls={`${id}-panel-${stage.id}`}
+          tabindex={idx === 0 ? 0 : -1}
+          class:list={['arch-node', `accent-${stage.accent ?? 'mint'}`, { 'is-active': idx === 0 }]}
+          data-arch-tab={idx}
+        >
+          <span class="node-step mono">{stage.step}</span>
+          <span class="node-label">{stage.label}</span>
+          <span class="node-sub mono">{stage.sublabel}</span>
+        </button>
+        {idx < stages.length - 1 && (
+          <svg
+            class="arch-connector"
+            width="24"
+            height="14"
+            viewBox="0 0 24 14"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path d="M1 7 H19" stroke="var(--border-strong)" stroke-width="1.5" stroke-linecap="round" />
+            <path d="M15 3 L20 7 L15 11" stroke="var(--accent)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        )}
+      </div>
+    ))}
+  </div>
+
+  <!-- Active stage detail panels (all rendered in HTML for no-JS & SEO) -->
+  <div class="arch-panels">
+    {stages.map((stage, idx) => (
+      <div
+        role="tabpanel"
+        id={`${id}-panel-${stage.id}`}
+        aria-labelledby={`${id}-tab-${stage.id}`}
+        class="arch-panel"
+        data-arch-panel={idx}
+        hidden={idx !== 0}
+      >
+        <div class="panel-header">
+          <span class="panel-step mono">{stage.step} · {stage.label}</span>
+          <span class="panel-sub mono">{stage.sublabel}</span>
+        </div>
+        <p class="panel-detail prose-measure">{stage.detail}</p>
+        <p class="panel-evidence mono">
+          <span class="evidence-key">Implementation:</span> {stage.evidence}
+        </p>
+      </div>
+    ))}
+  </div>
+
+  <p class="arch-caption mono">{caption}</p>
+
+  <!-- Full text equivalent for screen readers and no-JS reading -->
+  <details class="arch-text-equiv">
+    <summary>Text description of all {stages.length} stages</summary>
+    <ol>
+      {stages.map((stage) => (
+        <li>
+          <strong>{stage.step} — {stage.label}</strong> ({stage.sublabel}): {stage.detail}{' '}
+          <span class="mono">[{stage.evidence}]</span>
+        </li>
+      ))}
+    </ol>
+  </details>
+</div>
+
+<style>
+  .arch-explorer {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    padding: clamp(1.15rem, 2.5vw, 1.75rem);
+    box-shadow: var(--shadow-card);
+  }
+
+  .arch-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .arch-title {
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .arch-hint {
+    font-size: 0.75rem;
+    color: var(--text-soft);
+  }
+
+  .arch-track {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.6rem;
+  }
+
+  @media (min-width: 760px) {
+    .arch-track {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: stretch;
+      gap: 0;
+      overflow-x: auto;
+      padding-bottom: 0.25rem;
+    }
+  }
+
+  .arch-step-wrap {
+    display: flex;
+    align-items: center;
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .arch-connector {
+    display: none;
+    flex-shrink: 0;
+    margin-inline: 0.2rem;
+  }
+
+  @media (min-width: 760px) {
+    .arch-connector {
+      display: block;
+    }
+  }
+
+  .arch-node {
+    width: 100%;
+    min-height: 82px;
+    text-align: left;
+    padding: 0.75rem 0.85rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 0.22rem;
+    transition:
+      border-color var(--t-fast) var(--ease-out),
+      background-color var(--t-fast) var(--ease-out);
+  }
+
+  .arch-node:hover {
+    border-color: var(--border-strong);
+    background: var(--surface-hover);
+  }
+
+  .arch-node.is-active {
+    border-color: var(--border-accent);
+    background: var(--accent-soft);
+  }
+
+  .arch-node.accent-amber.is-active {
+    border-color: var(--drift-border);
+    background: var(--drift-soft);
+  }
+
+  .node-step {
+    font-size: 0.72rem;
+    color: var(--text-soft);
+    letter-spacing: 0.04em;
+  }
+
+  .arch-node.is-active .node-step {
+    color: var(--accent);
+  }
+
+  .arch-node.accent-amber.is-active .node-step {
+    color: var(--drift);
+  }
+
+  .node-label {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 0.95rem;
+    line-height: 1.2;
+    color: var(--text);
+  }
+
+  .node-sub {
+    font-size: 0.73rem;
+    color: var(--text-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .arch-panels {
+    margin-top: 1.15rem;
+    padding: 1.15rem 1.25rem;
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    min-height: 132px;
+  }
+
+  .panel-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem 1rem;
+    margin-bottom: 0.55rem;
+  }
+
+  .panel-step {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  .panel-sub {
+    font-size: 0.76rem;
+    color: var(--text-soft);
+  }
+
+  .panel-detail {
+    color: var(--text);
+    font-size: 0.96rem;
+    line-height: 1.62;
+  }
+
+  .panel-evidence {
+    margin-top: 0.65rem;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+
+  .evidence-key {
+    color: var(--text-soft);
+  }
+
+  .arch-caption {
+    margin-top: 0.85rem;
+    font-size: 0.76rem;
+    color: var(--text-soft);
+  }
+
+  .arch-text-equiv {
+    margin-top: 0.8rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.88rem;
+    color: var(--text-muted);
+  }
+
+  .arch-text-equiv summary {
+    cursor: pointer;
+    color: var(--text-muted);
+    font-weight: 500;
+    min-height: 36px;
+    display: flex;
+    align-items: center;
+  }
+
+  .arch-text-equiv summary:hover {
+    color: var(--accent);
+  }
+
+  .arch-text-equiv ol {
+    margin-top: 0.6rem;
+    padding-left: 1.35rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .arch-text-equiv strong {
+    color: var(--text);
+  }
+
+  :global(html:not(.js-ready)) .arch-panel[hidden] {
+    display: block;
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border);
+  }
+</style>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    document.querySelectorAll<HTMLElement>('[data-arch-explorer]').forEach((explorer) => {
+      if (explorer.dataset.bound === 'true') return;
+      explorer.dataset.bound = 'true';
+
+      const tabs = Array.from(explorer.querySelectorAll<HTMLButtonElement>('[data-arch-tab]'));
+      const panels = Array.from(explorer.querySelectorAll<HTMLElement>('[data-arch-panel]'));
+
+      const activate = (idx: number, moveFocus = false) => {
+        tabs.forEach((tab, i) => {
+          const active = i === idx;
+          tab.setAttribute('aria-selected', String(active));
+          tab.tabIndex = active ? 0 : -1;
+          tab.classList.toggle('is-active', active);
+          if (active && moveFocus) tab.focus();
+        });
+        panels.forEach((panel, i) => {
+          panel.hidden = i !== idx;
+        });
+      };
+
+      tabs.forEach((tab, i) => {
+        tab.addEventListener('click', () => activate(i));
+        tab.addEventListener('keydown', (e) => {
+          if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            activate((i + 1) % tabs.length, true);
+          } else if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            activate((i - 1 + tabs.length) % tabs.length, true);
+          } else if (e.key === 'Home') {
+            e.preventDefault();
+            activate(0, true);
+          } else if (e.key === 'End') {
+            e.preventDefault();
+            activate(tabs.length - 1, true);
+          }
+        });
+      });
+    });
+  });
+</script>

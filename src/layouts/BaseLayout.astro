@@ -1,0 +1,132 @@
+---
+import '@fontsource-variable/space-grotesk';
+import '@fontsource-variable/inter';
+import '../styles/tokens.css';
+import '../styles/global.css';
+import { ClientRouter } from 'astro:transitions';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import GlowCursorController from '../components/effects/GlowCursorController.jsx';
+import { profile } from '../data/profile';
+
+interface Props {
+  title?: string;
+  description?: string;
+  activeNav?: 'home' | 'projects' | 'about' | 'experience' | 'contact' | 'resume';
+  noIndex?: boolean;
+}
+
+const {
+  title = profile.siteTitle,
+  description = profile.siteDescription,
+  activeNav = 'home',
+  noIndex = false,
+} = Astro.props;
+
+const siteBase = Astro.site ? Astro.site.toString().replace(/\/$/, '') : null;
+const canonicalUrl = siteBase ? new URL(Astro.url.pathname, `${siteBase}/`).toString() : null;
+const ogImageUrl = siteBase ? `${siteBase}/og-image.png` : '/og-image.png';
+
+const personSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: profile.name,
+  jobTitle: 'Full Stack & Security-Focused Software Developer',
+  description: profile.heroIntro,
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: 'Bengaluru',
+    addressRegion: 'Karnataka',
+    addressCountry: 'IN',
+  },
+  alumniOf: [
+    { '@type': 'CollegeOrUniversity', name: 'Chanakya University' },
+    { '@type': 'CollegeOrUniversity', name: 'Best Degree College, Bengaluru North University' },
+  ],
+  sameAs: [profile.github, profile.linkedin].filter(Boolean),
+  ...(siteBase ? { url: siteBase } : {}),
+  ...(profile.email ? { email: `mailto:${profile.email}` } : {}),
+};
+---
+
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noIndex && <meta name="robots" content="noindex, nofollow" />}
+    {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
+
+    <meta name="theme-color" content="#07080D" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Jeevan L — Full Stack, Cloud Security & AI Applications" />
+    {canonicalUrl && <meta property="og:url" content={canonicalUrl} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
+    <ClientRouter />
+
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(personSchema)} />
+
+    <!-- Default to obsidian dark; sync saved theme & motion preference from first paint -->
+    <script is:inline>
+      (function () {
+        function syncPrefs() {
+          var root = document.documentElement;
+          root.classList.add('js-ready');
+          try {
+            var saved = localStorage.getItem('jl-theme');
+            var theme = saved === 'light' || saved === 'dark' ? saved : 'dark';
+            root.setAttribute('data-theme', theme);
+            var meta = document.querySelector('meta[name="theme-color"]');
+            if (meta) meta.setAttribute('content', theme === 'light' ? '#F5F6FA' : '#07080D');
+
+            var savedMotion = localStorage.getItem('jl-motion');
+            var systemReduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            var paused = savedMotion === 'paused' || systemReduce;
+            root.setAttribute('data-motion', paused ? 'paused' : 'active');
+          } catch (e) {}
+        }
+        syncPrefs();
+        document.addEventListener('astro:after-swap', syncPrefs);
+      })();
+    </script>
+  </head>
+  <body>
+    <GlowCursorController client:load transition:persist="glow-cursor" />
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <Header activeNav={activeNav} />
+    <main id="main-content" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+
+    <script>
+      import { initPortfolioMotion, cleanupPortfolioMotion } from '../scripts/motion';
+      import { initBalatro, cleanupBalatro } from '../scripts/balatro';
+
+      document.addEventListener('astro:before-swap', () => {
+        cleanupPortfolioMotion();
+        cleanupBalatro();
+      });
+
+      document.addEventListener('astro:page-load', () => {
+        initPortfolioMotion();
+        initBalatro();
+      });
+    </script>
+  </body>
+</html>

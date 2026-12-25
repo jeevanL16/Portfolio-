@@ -1,0 +1,111 @@
+---
+import githubData from '../data/github.json';
+import { profile } from '../data/profile';
+
+const shortRepoName = (name: string) =>
+  name.length > 34 ? 'Campus-Placement-Tracker' : name;
+---
+
+<section class="gh-section section-divider" aria-labelledby="github-heading">
+  <div class="gh-head" data-reveal-heading>
+    <div>
+      <p class="section-eyebrow">Activity</p>
+      <h2 id="github-heading" class="gh-title">GitHub snapshot</h2>
+    </div>
+    <a
+      class="link-arrow"
+      href={profile.github ?? githubData.profileUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      github.com/{githubData.username} <span class="arrow" aria-hidden="true">↗</span>
+    </a>
+  </div>
+
+  <p class="gh-summary">
+    Static snapshot fetched {githubData.fetchedAt} from GitHub’s public API — {githubData.publicRepos} public original repositories ({githubData.forkedRepos} forks), led by {githubData.languages.slice(0, 2).map((l) => `${l.name} (${l.share}%)`).join(' and ')}.
+  </p>
+
+  <ul class="gh-list">
+    {githubData.recentPushes.map((repo) => (
+      <li class="gh-row" data-reveal-cert>
+        <a href={repo.htmlUrl} target="_blank" rel="noopener noreferrer" class="gh-link">
+          <span class="gh-name">{shortRepoName(repo.name)}</span>
+          <span class="gh-meta mono">{repo.language ?? 'Text'} · pushed {repo.pushedAt}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  .gh-section {
+    margin-top: clamp(3.5rem, 6.5vw, 5rem);
+    padding-top: clamp(2.5rem, 5vw, 3.5rem);
+  }
+
+  .gh-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+  }
+
+  .gh-title {
+    font-size: clamp(1.5rem, 2.7vw, 2rem);
+    font-weight: 700;
+    letter-spacing: -0.028em;
+  }
+
+  .gh-summary {
+    margin-top: 0.85rem;
+    color: var(--text-muted);
+    max-width: 68ch;
+    font-size: 0.98rem;
+    line-height: 1.62;
+  }
+
+  .gh-list {
+    list-style: none;
+    margin-top: 1.5rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .gh-row {
+    border-bottom: 1px solid var(--border);
+  }
+
+  .gh-link {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    padding-block: 0.95rem;
+    min-height: 48px;
+    text-decoration: none;
+    transition: padding-left var(--t-fast) var(--ease-out);
+  }
+
+  .gh-link:hover {
+    padding-left: 0.35rem;
+  }
+
+  .gh-name {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.02rem;
+    color: var(--text);
+    transition: color var(--t-fast) var(--ease-out);
+  }
+
+  .gh-link:hover .gh-name {
+    color: var(--accent);
+  }
+
+  .gh-meta {
+    font-size: 0.82rem;
+    color: var(--text-soft);
+  }
+</style>

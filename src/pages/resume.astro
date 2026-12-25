@@ -1,0 +1,384 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { profile } from '../data/profile';
+
+const featured = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+---
+
+<BaseLayout
+  title="Resume | Jeevan L"
+  description="Phone-free HTML resume of Jeevan L — MCA (Cybersecurity), Chanakya University."
+  activeNav="resume"
+>
+  <section class="resume-page">
+    <div class="container resume-shell">
+      <div class="resume-toolbar">
+        <a class="link-arrow" href="/">← Back to home</a>
+        <button type="button" class="btn-primary" data-print-resume data-magnetic>
+          Print / Save as PDF
+        </button>
+      </div>
+
+      <p class="privacy-note">
+        This public web edition omits my personal phone number. Use Print / Save as PDF to save a clean copy.
+      </p>
+
+      <article class="resume-sheet" aria-label="Resume of Jeevan L">
+        <header class="rs-header">
+          <div>
+            <h1 class="rs-name">{profile.name}</h1>
+            <p class="rs-role">Full Stack Developer · Cloud Security &amp; AI Applications</p>
+            <p class="rs-meta">{profile.location} · Open to internship opportunities across India</p>
+          </div>
+          <div class="rs-links">
+            {profile.email && <a href={`mailto:${profile.email}`}>{profile.email}</a>}
+            {profile.github && (
+              <a href={profile.github} target="_blank" rel="noopener noreferrer">
+                github.com/{profile.githubHandle}
+              </a>
+            )}
+            {profile.linkedin && (
+              <a href={profile.linkedin} target="_blank" rel="noopener noreferrer">
+                linkedin.com/in/jeevan-l-940b7a370
+              </a>
+            )}
+          </div>
+        </header>
+
+        <section class="rs-section">
+          <h2 class="rs-h2">Summary</h2>
+          <p class="rs-p">{profile.heroIntro}</p>
+        </section>
+
+        <section class="rs-section">
+          <h2 class="rs-h2">Education</h2>
+          <div class="rs-items">
+            {profile.education.map((edu) => (
+              <div class="rs-item">
+                <div class="rs-row">
+                  <strong>{edu.degree} — {edu.institution}</strong>
+                  <span class="rs-date mono">{edu.period}</span>
+                </div>
+                <p class="rs-sub">{edu.location} · {edu.grade}</p>
+                <p class="rs-detail">Coursework: {edu.coursework.join(', ')}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section class="rs-section">
+          <h2 class="rs-h2">Selected technical projects</h2>
+          <div class="rs-items">
+            {featured.map((p) => (
+              <div class="rs-item">
+                <div class="rs-row">
+                  <strong>
+                    <a href={`/projects/${p.data.slug}/`} class="rs-proj-link">{p.data.title}</a>
+                    <span class="rs-role-inline"> — {p.data.role}</span>
+                  </strong>
+                  <span class="rs-date mono">{p.data.timeframe}</span>
+                </div>
+                <p class="rs-tech mono">{p.data.stack.join(' · ')}</p>
+                <ul class="rs-bullets">
+                  {p.data.highlights.slice(0, 3).map((h) => <li>{h}</li>)}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section class="rs-section">
+          <h2 class="rs-h2">Experience &amp; leadership</h2>
+          <div class="rs-items">
+            {profile.experience.map((exp) => (
+              <div class="rs-item">
+                <div class="rs-row">
+                  <strong>{exp.role} — {exp.organization}</strong>
+                  <span class="rs-date mono">{exp.period}</span>
+                </div>
+                <ul class="rs-bullets">
+                  {exp.highlights.map((h) => <li>{h}</li>)}
+                </ul>
+                {exp.note && <p class="rs-note">{exp.note}</p>}
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section class="rs-section rs-two-col">
+          <div>
+            <h2 class="rs-h2">Honors &amp; hackathons</h2>
+            <ul class="rs-bullets">
+              {profile.honors.map((h) => (
+                <li>
+                  <strong>{h.title}</strong> — {h.context}
+                  {h.detail ? ` (${h.detail})` : ''}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <h2 class="rs-h2">Certifications</h2>
+            <ul class="rs-bullets">
+              {profile.certifications.map((c) => (
+                <li><strong>{c.title}</strong> — {c.issuer} ({c.date})</li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        <section class="rs-section">
+          <h2 class="rs-h2">Core skills</h2>
+          <dl class="rs-skills">
+            {profile.skillGroups.map((g) => (
+              <div>
+                <dt>{g.category}</dt>
+                <dd>{g.items.map((i) => i.name).join(', ')}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      </article>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .resume-page {
+    padding-top: clamp(7rem, 10vw, 8.5rem);
+    padding-bottom: clamp(4rem, 7vw, 6rem);
+  }
+
+  .resume-shell {
+    max-width: 960px;
+  }
+
+  .resume-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.9rem;
+  }
+
+  .privacy-note {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    margin-bottom: 1.5rem;
+  }
+
+  .resume-sheet {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-xl);
+    padding: clamp(1.5rem, 4vw, 3.25rem);
+    box-shadow: var(--shadow-card);
+  }
+
+  .rs-header {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  @media (min-width: 720px) {
+    .rs-header {
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+    .rs-links {
+      text-align: right;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+  }
+
+  .rs-name {
+    font-size: clamp(2rem, 4vw, 2.75rem);
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    line-height: 1.05;
+  }
+
+  .rs-role {
+    font-size: 1.05rem;
+    color: var(--accent);
+    margin-top: 0.35rem;
+    font-weight: 600;
+  }
+
+  .rs-meta {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    margin-top: 0.25rem;
+  }
+
+  .rs-links {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    font-size: 0.88rem;
+  }
+
+  .rs-links a {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .rs-section {
+    padding-top: 1.65rem;
+  }
+
+  .rs-h2 {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    padding-bottom: 0.45rem;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 0.9rem;
+  }
+
+  .rs-p {
+    font-size: 0.97rem;
+    color: var(--text-muted);
+  }
+
+  .rs-items {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .rs-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.2rem 1rem;
+  }
+
+  .rs-proj-link {
+    color: var(--text);
+    text-decoration: underline;
+    text-decoration-color: var(--border-strong);
+    text-underline-offset: 3px;
+  }
+
+  .rs-proj-link:hover {
+    color: var(--accent);
+  }
+
+  .rs-role-inline {
+    color: var(--text-muted);
+    font-weight: 400;
+  }
+
+  .rs-date {
+    font-size: 0.78rem;
+    color: var(--text-soft);
+  }
+
+  .rs-sub,
+  .rs-detail,
+  .rs-note {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    margin-top: 0.15rem;
+  }
+
+  .rs-tech {
+    font-size: 0.76rem;
+    color: var(--text-soft);
+    margin-top: 0.2rem;
+  }
+
+  .rs-bullets {
+    margin-top: 0.4rem;
+    padding-left: 1.2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    font-size: 0.93rem;
+    color: var(--text-muted);
+  }
+
+  .rs-two-col {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  @media (min-width: 680px) {
+    .rs-two-col {
+      grid-template-columns: 1fr 1fr;
+      gap: 2.25rem;
+    }
+  }
+
+  .rs-skills {
+    margin: 0;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.7rem 1.5rem;
+  }
+
+  @media (min-width: 680px) {
+    .rs-skills {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .rs-skills dt {
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--text);
+  }
+
+  .rs-skills dd {
+    margin: 0.1rem 0 0;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+  }
+
+  @media print {
+    :global(.nav-shell),
+    :global(.site-footer),
+    :global(.pointer-spotlight),
+    .resume-toolbar,
+    .privacy-note {
+      display: none !important;
+    }
+    .resume-page {
+      padding: 0 !important;
+    }
+    :global(body),
+    .resume-sheet {
+      background: #ffffff !important;
+      color: #10131b !important;
+      border: none !important;
+      box-shadow: none !important;
+      padding: 0 !important;
+    }
+    .rs-p, .rs-sub, .rs-detail, .rs-bullets, .rs-meta, .rs-date, .rs-tech, .rs-skills dd {
+      color: #3e4659 !important;
+    }
+    .rs-h2, .rs-role, .rs-links a {
+      color: #2658d9 !important;
+    }
+  }
+</style>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    document.querySelector('[data-print-resume]')?.addEventListener('click', () => {
+      window.print();
+    });
+  });
+</script>

@@ -1,0 +1,340 @@
+---
+// Self-contained interactive CloudDrift simulation (lives on /projects/clouddrift/).
+// No AWS account connections, no network calls, single boolean state.
+---
+
+<figure
+  class="drift-demo"
+  data-drift-demo
+  data-changed="false"
+  aria-label="Interactive CloudDrift sample configuration comparison"
+>
+  <div class="demo-header">
+    <span class="demo-label">CloudDrift · Sample data</span>
+    <span class="demo-status state-pill" data-demo-pill data-state="baseline">
+      <span data-demo-status-label>Matches baseline</span>
+    </span>
+  </div>
+
+  <!-- Perspective two-sheet illustration styled for obsidian & light themes -->
+  <div class="demo-stage" aria-hidden="true">
+    <svg class="drift-svg" viewBox="0 0 540 232" fill="none" role="presentation" focusable="false">
+      <!-- Lower sheet: Approved baseline -->
+      <g class="sheet-lower">
+        <path
+          d="M52 108 L382 64 L488 156 L158 206 Z"
+          fill="var(--surface)"
+          stroke="var(--border-strong)"
+          stroke-width="1.4"
+        />
+        <text
+          x="166"
+          y="224"
+          fill="var(--text-muted)"
+          font-family="ui-monospace, Consolas, monospace"
+          font-size="10.5"
+        >
+          Approved baseline · 10.0.0.0/24
+        </text>
+        <path d="M108 134 C196 124 294 114 432 132" stroke="var(--text-soft)" stroke-width="2" stroke-linecap="round" opacity="0.6" />
+        <circle cx="108" cy="134" r="3.5" fill="var(--text-soft)" />
+        <circle cx="432" cy="132" r="3.5" fill="var(--text-soft)" />
+      </g>
+
+      <!-- Upper sheet: Observed configuration (lifts gently on change) -->
+      <g class="sheet-upper">
+        <path
+          d="M52 72 L382 28 L488 120 L158 170 Z"
+          fill="var(--bg-elevated)"
+          stroke="var(--border-accent)"
+          stroke-width="1.5"
+          class="sheet-upper-pane"
+        />
+        <text
+          x="90"
+          y="86"
+          fill="var(--text)"
+          font-family="ui-monospace, Consolas, monospace"
+          font-size="10.5"
+          font-weight="600"
+        >
+          Observed · TCP / 22
+        </text>
+
+        <!-- Path A: Aligned -->
+        <g class="trace-match">
+          <path d="M108 98 C196 88 294 78 432 96" stroke="var(--accent)" stroke-width="2.6" stroke-linecap="round" />
+          <circle cx="108" cy="98" r="3.8" fill="var(--accent)" />
+          <circle cx="432" cy="96" r="4.2" fill="var(--accent)" />
+          <text x="336" y="128" fill="var(--accent)" font-family="Inter Variable, system-ui, sans-serif" font-size="11.5" font-weight="600">
+            No drift
+          </text>
+        </g>
+
+        <!-- Path B: Diverging amber branch -->
+        <g class="trace-drift">
+          <path d="M108 98 C162 92 204 88 242 85" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round" />
+          <path d="M242 85 C304 80 368 85 432 96" stroke="var(--border-strong)" stroke-width="1.5" stroke-dasharray="4 4" stroke-linecap="round" />
+          <path d="M242 85 C300 76 346 56 410 58" stroke="var(--drift)" stroke-width="3" stroke-linecap="round" />
+          <circle cx="108" cy="98" r="3.8" fill="var(--accent)" />
+          <circle cx="242" cy="85" r="4" fill="var(--text)" />
+          <circle cx="410" cy="58" r="5" fill="var(--drift)" />
+          <rect x="330" y="34" width="104" height="22" rx="4" fill="var(--bg)" stroke="var(--drift)" stroke-width="1.3" />
+          <text x="382" y="49" text-anchor="middle" fill="var(--drift)" font-family="ui-monospace, Consolas, monospace" font-size="11" font-weight="600">
+            0.0.0.0/0
+          </text>
+        </g>
+      </g>
+    </svg>
+  </div>
+
+  <!-- Crisp HTML comparison readout -->
+  <div class="demo-readout">
+    <p class="rule-context">Inbound rule · <code>TCP</code> · Port <code>22</code> (SSH)</p>
+
+    <dl class="comparison-rows">
+      <div class="comp-row">
+        <dt>Approved source</dt>
+        <dd class="mono">10.0.0.0/24</dd>
+      </div>
+      <div class="comp-row comp-row-observed" data-observed-row>
+        <dt>Observed source</dt>
+        <dd class="mono" data-observed-value>10.0.0.0/24</dd>
+      </div>
+    </dl>
+
+    <div class="demo-explanation" data-demo-explanation aria-live="polite">
+      <p class="msg-default" data-msg-default>
+        Observed rule matches the approved baseline CIDR range.
+      </p>
+      <p class="msg-drift" data-msg-drift hidden>
+        <strong>Drift detected:</strong> The rule now allows SSH from any IPv4 address. Review who changed it and whether the change was approved.
+      </p>
+    </div>
+
+    <div class="demo-actions">
+      <button type="button" class="btn-primary demo-toggle" data-demo-toggle aria-pressed="false">
+        Show a change
+      </button>
+    </div>
+
+    <noscript>
+      <div class="noscript-comparison">
+        <p><strong>Changed state example (static view):</strong></p>
+        <p class="mono">Approved: 10.0.0.0/24 → Observed: 0.0.0.0/0 · Drift detected</p>
+        <p>The rule now allows SSH from any IPv4 address. Review who changed it and whether the change was approved.</p>
+      </div>
+    </noscript>
+  </div>
+</figure>
+
+<style>
+  .drift-demo {
+    margin: 0;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    padding: clamp(1.25rem, 2.5vw, 1.85rem);
+    box-shadow: var(--shadow-card);
+  }
+
+  .demo-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .demo-label {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .demo-stage {
+    width: 100%;
+    padding-block: 0.5rem;
+  }
+
+  .drift-svg {
+    width: 100%;
+    height: auto;
+    max-width: 680px;
+    margin-inline: auto;
+    overflow: visible;
+  }
+
+  .sheet-upper {
+    transform: translate(0, 0);
+    transition: transform 280ms var(--ease-out);
+  }
+
+  .trace-match {
+    opacity: 1;
+    transition: opacity 240ms var(--ease-out);
+  }
+
+  .trace-drift {
+    opacity: 0;
+    transition: opacity 240ms var(--ease-out);
+  }
+
+  .drift-demo[data-changed='true'] .sheet-upper {
+    transform: translate(3px, -7px);
+  }
+
+  .drift-demo[data-changed='true'] .trace-match {
+    opacity: 0;
+  }
+
+  .drift-demo[data-changed='true'] .trace-drift {
+    opacity: 1;
+  }
+
+  .drift-demo[data-changed='true'] .sheet-upper-pane {
+    stroke: var(--drift);
+  }
+
+  .demo-readout {
+    margin-top: 0.6rem;
+    padding-top: 1.15rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .rule-context {
+    font-size: 0.92rem;
+    color: var(--text-muted);
+    margin-bottom: 0.75rem;
+  }
+
+  .rule-context code {
+    color: var(--text);
+    background: var(--surface);
+    padding: 0.12rem 0.4rem;
+    border-radius: 5px;
+    border: 1px solid var(--border);
+    font-size: 0.85rem;
+  }
+
+  .comparison-rows {
+    margin: 0;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.65rem;
+  }
+
+  @media (min-width: 480px) {
+    .comparison-rows {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .comp-row {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    padding: 0.8rem 1rem;
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    transition: border-color var(--t-fast) var(--ease-out), background-color var(--t-fast) var(--ease-out);
+  }
+
+  .comp-row dt {
+    font-size: 0.82rem;
+    color: var(--text-soft);
+  }
+
+  .comp-row dd {
+    margin: 0;
+    font-size: 1.08rem;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .drift-demo[data-changed='true'] .comp-row-observed {
+    border-color: var(--drift-border);
+    background: var(--drift-soft);
+  }
+
+  .drift-demo[data-changed='true'] .comp-row-observed dd {
+    color: var(--drift);
+  }
+
+  .demo-explanation {
+    margin-top: 0.9rem;
+    min-height: 3.1rem;
+    font-size: 0.95rem;
+    line-height: 1.55;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+  }
+
+  .msg-drift {
+    color: var(--text);
+  }
+
+  .msg-drift strong {
+    color: var(--drift);
+  }
+
+  .demo-actions {
+    margin-top: 1rem;
+  }
+
+  :global(html:not(.js-ready)) .demo-toggle {
+    display: none;
+  }
+
+  .noscript-comparison {
+    margin-top: 0.95rem;
+    padding: 0.85rem 1rem;
+    border-radius: var(--radius-md);
+    background: var(--drift-soft);
+    border: 1px solid var(--drift-border);
+    font-size: 0.9rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+</style>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    document.querySelectorAll<HTMLElement>('[data-drift-demo]').forEach((demo) => {
+      if (demo.dataset.bound === 'true') return;
+      demo.dataset.bound = 'true';
+
+      const toggle = demo.querySelector<HTMLButtonElement>('[data-demo-toggle]');
+      const pill = demo.querySelector<HTMLElement>('[data-demo-pill]');
+      const statusLabel = demo.querySelector<HTMLElement>('[data-demo-status-label]');
+      const observedVal = demo.querySelector<HTMLElement>('[data-observed-value]');
+      const msgDefault = demo.querySelector<HTMLElement>('[data-msg-default]');
+      const msgDrift = demo.querySelector<HTMLElement>('[data-msg-drift]');
+
+      let changed = false;
+
+      const render = () => {
+        demo.dataset.changed = String(changed);
+        if (toggle) {
+          toggle.textContent = changed ? 'Reset example' : 'Show a change';
+          toggle.setAttribute('aria-pressed', String(changed));
+        }
+        if (pill) pill.dataset.state = changed ? 'drift' : 'baseline';
+        if (statusLabel) statusLabel.textContent = changed ? 'Drift detected' : 'Matches baseline';
+        if (observedVal) observedVal.textContent = changed ? '0.0.0.0/0' : '10.0.0.0/24';
+        if (msgDefault) msgDefault.hidden = changed;
+        if (msgDrift) msgDrift.hidden = !changed;
+      };
+
+      toggle?.addEventListener('click', () => {
+        changed = !changed;
+        render();
+      });
+    });
+  });
+</script>

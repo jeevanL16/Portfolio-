@@ -1,0 +1,104 @@
+---
+interface Props {
+  color1?: string;
+  color2?: string;
+  color3?: string;
+  lightColor3?: string;
+  contrast?: number;
+  lighting?: number;
+  swirl?: number;
+  speed?: number;
+  rotationSpeed?: number;
+  scale?: number;
+  detail?: number;
+  offset?: [number, number];
+  pixelSize?: number;
+  crt?: number;
+  mouseInteraction?: boolean;
+  mouseStrength?: number;
+  clickSwirl?: boolean;
+  intro?: boolean;
+  lightMode?: boolean;
+  syncTheme?: boolean;
+  opacity?: number;
+  lightOpacity?: number;
+  maxDevicePixelRatio?: number;
+  class?: string;
+}
+
+const {
+  color1 = '#5593FF',
+  color2 = '#7C5CFF',
+  color3 = '#07080D',
+  lightColor3 = '#F5F6FA',
+  contrast = 3.1,
+  lighting = 0.3,
+  swirl = 0.32,
+  speed = 0.65,
+  rotationSpeed = 0,
+  scale = 1.05,
+  detail = 5,
+  offset = [0, 0],
+  pixelSize = 1.5,
+  crt = 0,
+  mouseInteraction = true,
+  mouseStrength = 1,
+  clickSwirl = true,
+  intro = true,
+  lightMode = false,
+  syncTheme = true,
+  opacity = 0.85,
+  lightOpacity = 0.42,
+  maxDevicePixelRatio = 2,
+  class: className = '',
+} = Astro.props;
+---
+
+<div
+  class:list={['balatro', className]}
+  data-balatro
+  data-color1={color1}
+  data-color2={color2}
+  data-color3={color3}
+  data-light-color3={lightColor3}
+  data-contrast={String(contrast)}
+  data-lighting={String(lighting)}
+  data-swirl={String(swirl)}
+  data-speed={String(speed)}
+  data-rotation-speed={String(rotationSpeed)}
+  data-scale={String(scale)}
+  data-detail={String(detail)}
+  data-offset-x={String(offset[0])}
+  data-offset-y={String(offset[1])}
+  data-pixel-size={String(pixelSize)}
+  data-crt={String(crt)}
+  data-mouse-interaction={String(mouseInteraction)}
+  data-mouse-strength={String(mouseStrength)}
+  data-click-swirl={String(clickSwirl)}
+  data-intro={String(intro)}
+  data-light-mode={String(lightMode)}
+  data-sync-theme={String(syncTheme)}
+  data-opacity={String(opacity)}
+  data-light-opacity={String(lightOpacity)}
+  data-max-device-pixel-ratio={String(maxDevicePixelRatio)}
+  aria-hidden="true"
+>
+  <canvas class="balatro__canvas" data-balatro-canvas aria-hidden="true"></canvas>
+</div>
+
+<style>
+  .balatro {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .balatro__canvas {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+</style>
