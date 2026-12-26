@@ -1,3 +1,5 @@
+import { ENABLE_INTRO } from '../data/features';
+
 const SESSION_KEY = 'jl-intro-seen';
 const VIDEO_SRC = '/videos/intro.mp4';
 const POSTER_SRC = '/images/intro-poster.webp';
@@ -101,6 +103,7 @@ function releaseVideo(video: HTMLVideoElement | null): void {
 }
 
 export function getIsIntroActive(): boolean {
+  if (!ENABLE_INTRO) return false;
   return document.documentElement.getAttribute('data-intro') === 'active';
 }
 
@@ -399,6 +402,10 @@ export function finishIntro(reason: IntroEndReason = 'skip'): void {
 }
 
 export function initCinematicIntro(): void {
+  if (!ENABLE_INTRO) {
+    document.documentElement.removeAttribute('data-intro');
+    return;
+  }
   // Bind Replay Intro buttons across all pages (including post-navigation)
   document.querySelectorAll<HTMLButtonElement>('[data-replay-intro]').forEach((btn) => {
     if (btn.dataset.bound === 'true') return;

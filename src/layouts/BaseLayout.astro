@@ -9,6 +9,7 @@ import Footer from '../components/Footer.astro';
 import CinematicIntro from '../components/CinematicIntro.astro';
 import GlowCursorController from '../components/effects/GlowCursorController.jsx';
 import { profile } from '../data/profile';
+import { ENABLE_INTRO } from '../data/features';
 
 interface Props {
   title?: string;
@@ -100,40 +101,44 @@ const personSchema = {
             var systemReduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
             var paused = savedMotion === 'paused' || systemReduce;
             root.setAttribute('data-motion', paused ? 'paused' : 'active');
-
-            // Flag first-visit intro on frame 0 so no homepage flash appears before playback
-            if (isInitial) {
-              var seen = false;
-              try { seen = sessionStorage.getItem('jl-intro-seen') === '1'; } catch (err) { seen = true; }
-              var conn = navigator.connection;
-              var slowNet = conn && (conn.saveData || conn.effectiveType === 'slow-2g' || conn.effectiveType === '2g');
-              var eligible =
-                window.location.pathname === '/' &&
-                !window.location.hash &&
-                !seen &&
-                !paused &&
-                !slowNet &&
-                navigator.onLine !== false;
-              if (eligible) {
-                root.setAttribute('data-intro', 'active');
-                setTimeout(function () {
-                  if (root.getAttribute('data-intro') === 'active' && !document.querySelector('[data-intro-overlay].is-playing')) {
-                    root.removeAttribute('data-intro');
-                  }
-                }, 3200);
-              }
-            }
           } catch (e) {}
         }
-        var isInitial = true;
         syncPrefs();
-        isInitial = false;
         document.addEventListener('astro:after-swap', syncPrefs);
       })();
     </script>
+    {ENABLE_INTRO && (
+      <script is:inline>
+        (function () {
+          try {
+            var root = document.documentElement;
+            var paused = root.getAttribute('data-motion') === 'paused';
+            var seen = false;
+            try { seen = sessionStorage.getItem('jl-intro-seen') === '1'; } catch (err) { seen = true; }
+            var conn = navigator.connection;
+            var slowNet = conn && (conn.saveData || conn.effectiveType === 'slow-2g' || conn.effectiveType === '2g');
+            var eligible =
+              window.location.pathname === '/' &&
+              !window.location.hash &&
+              !seen &&
+              !paused &&
+              !slowNet &&
+              navigator.onLine !== false;
+            if (eligible) {
+              root.setAttribute('data-intro', 'active');
+              setTimeout(function () {
+                if (root.getAttribute('data-intro') === 'active' && !document.querySelector('[data-intro-overlay].is-playing')) {
+                  root.removeAttribute('data-intro');
+                }
+              }, 3200);
+            }
+          } catch (e) {}
+        })();
+      </script>
+    )}
   </head>
   <body>
-    <CinematicIntro />
+    {ENABLE_INTRO && <CinematicIntro />}
     <GlowCursorController client:media="(hover: hover) and (pointer: fine)" transition:persist="glow-cursor" />
     <a class="skip-link" href="#main-content">Skip to main content</a>
     <Header activeNav={activeNav} />
@@ -145,6 +150,7 @@ const personSchema = {
     <script>
       import { initPortfolioMotion, cleanupPortfolioMotion, playHeroEntrance } from '../scripts/motion';
       import { initCinematicIntro, finishIntro, getIsIntroActive } from '../scripts/intro';
+      import { ENABLE_INTRO } from '../data/features';
 
       let balatroMod: typeof import('../scripts/balatro') | null = null;
       let balatroTimer: number | null = null;
@@ -164,7 +170,7 @@ const personSchema = {
           window.cancelIdleCallback(balatroIdle);
           balatroIdle = null;
         }
-        if (getIsIntroActive()) finishIntro('skip');
+        if (ENABLE_INTRO && getIsIntroActive()) finishIntro('skip');
         cleanupPortfolioMotion();
         balatroMod?.cleanupBalatro();
       });
@@ -177,7 +183,7 @@ const personSchema = {
 
         // Only load and compile WebGL2 Balatro on desktop fine-pointer devices without saveData
         const canRunBalatro = () => {
-          if (getIsIntroActive()) return false;
+          if (ENABLE_INTRO && getIsIntroActive()) return false;
           if (!document.querySelector('[data-balatro]')) return false;
           if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return false;
           if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
@@ -210,32 +216,32 @@ const personSchema = {
           }
         };
 
-        // Start intro controller FIRST (sets/clears data-intro synchronously)
-        initCinematicIntro();
+        // Start intro controller only when ENABLE_INTRO is true
+        if (ENABLE_INTRO) {
+          initCinematicIntro();
 
-        if (getIsIntroActive()) {
-          // Hold ONLY hero entrance while intro plays; below-the-fold stays visible by default
-          initPortfolioMotion({ waitForIntro: true });
+          if (getIsIntroActive()) {
+            initPortfolioMotion({ waitForIntro: true });
 
-          const onIntroDone = (e: Event) => {
-            const detail = (e as CustomEvent<{ reason: string; isReplay: boolean }>).detail;
-            if (!detail?.isReplay) {
-              const reason = detail?.reason ?? 'ended';
-              if (reason === 'ended') playHeroEntrance('cinematic');
-              else if (reason === 'skip' || reason === 'escape') playHeroEntrance('fast');
-              else playHeroEntrance('instant');
-            }
-            window.removeEventListener('jl-intro-complete', onIntroDone);
-            introListenerCleanup = null;
-            // Progressively boot Balatro only after monitor crossfade settles
-            balatroTimer = setTimeout(queueIdle, 320) as unknown as number;
-          };
-          window.addEventListener('jl-intro-complete', onIntroDone);
-          introListenerCleanup = () => window.removeEventListener('jl-intro-complete', onIntroDone);
-          return;
+            const onIntroDone = (e: Event) => {
+              const detail = (e as CustomEvent<{ reason: string; isReplay: boolean }>).detail;
+              if (!detail?.isReplay) {
+                const reason = detail?.reason ?? 'ended';
+                if (reason === 'ended') playHeroEntrance('cinematic');
+                else if (reason === 'skip' || reason === 'escape') playHeroEntrance('fast');
+                else playHeroEntrance('instant');
+              }
+              window.removeEventListener('jl-intro-complete', onIntroDone);
+              introListenerCleanup = null;
+              balatroTimer = setTimeout(queueIdle, 320) as unknown as number;
+            };
+            window.addEventListener('jl-intro-complete', onIntroDone);
+            introListenerCleanup = () => window.removeEventListener('jl-intro-complete', onIntroDone);
+            return;
+          }
         }
 
-        // Normal returning visit / non-home route
+        // Immediate start for hero and scroll animations (intro disabled or returning visit)
         initPortfolioMotion();
         if (document.readyState === 'complete') {
           queueIdle();

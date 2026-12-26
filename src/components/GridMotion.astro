@@ -118,8 +118,16 @@ const rows = [
     animation: gm-marquee-right var(--gm-duration) linear infinite;
   }
 
-  /* Pause wall smoothly on hover */
-  :global(.projects-flow-band:hover) .gm-track {
+  /* Pause wall smoothly on hover only on true hover/pointer devices (avoids sticky pause on touch) */
+  @media (hover: hover) and (pointer: fine) {
+    :global(.projects-flow-band:hover) .gm-track {
+      animation-play-state: paused;
+    }
+  }
+
+  /* Pause offscreen wall to conserve mobile battery */
+  .gm-wall[data-offscreen='true'] .gm-track,
+  .gm-wall[data-offscreen='true'] .gm-spotlight {
     animation-play-state: paused;
   }
 
@@ -198,6 +206,36 @@ const rows = [
     }
   }
 
+  @media (hover: none), (pointer: coarse) {
+    .gm-spotlight {
+      inset: -16%;
+      background: radial-gradient(
+        260px circle at var(--gm-mx) var(--gm-my),
+        rgba(85, 147, 255, 0.14) 0%,
+        rgba(7, 8, 13, 0.34) 68%,
+        rgba(7, 8, 13, 0.5) 100%
+      );
+      animation: gm-touch-sweep 11s ease-in-out infinite;
+    }
+    :global(html[data-theme='light']) .gm-spotlight {
+      background: radial-gradient(
+        260px circle at var(--gm-mx) var(--gm-my),
+        rgba(38, 88, 217, 0.08) 0%,
+        rgba(245, 246, 250, 0.12) 70%,
+        rgba(245, 246, 250, 0.28) 100%
+      );
+    }
+  }
+
+  @keyframes gm-touch-sweep {
+    0%, 100% {
+      transform: translate3d(-12%, -4%, 0);
+    }
+    50% {
+      transform: translate3d(12%, 4%, 0);
+    }
+  }
+
   @media (max-width: 639px) {
     .gm-wall {
       --gm-gap: 10px;
@@ -210,10 +248,10 @@ const rows = [
       display: none;
     }
     .gm-tile {
-      opacity: 0.62;
+      opacity: 0.72;
     }
     :global(html[data-theme='light']) .gm-tile {
-      opacity: 0.78;
+      opacity: 0.84;
     }
   }
 </style>
@@ -228,6 +266,20 @@ const rows = [
     const band = document.querySelector<HTMLElement>('.projects-flow-band');
     const wall = document.querySelector<HTMLElement>('[data-gm-wall]');
     if (!band || !wall) return;
+
+    // Pause marquee animation when scrolled far offscreen (saves mobile GPU/battery)
+    if ('IntersectionObserver' in window) {
+      const obs = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            wall.toggleAttribute('data-offscreen', !entry.isIntersecting);
+          });
+        },
+        { rootMargin: '120px 0px' }
+      );
+      obs.observe(band);
+      gmCleanup.push(() => obs.disconnect());
+    }
 
     const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
     if (!finePointer) return;

@@ -136,6 +136,29 @@ import Balatro from './Balatro.astro';
     transition: opacity 420ms var(--ease-out);
   }
 
+  @media (hover: none), (pointer: coarse) {
+    .portrait-aura {
+      inset: 10%;
+      filter: blur(28px);
+      opacity: 1;
+      animation: ambient-drift 8.5s ease-in-out infinite;
+    }
+    .portrait-back-plane {
+      animation: portrait-rim-breathe 5.5s ease-in-out infinite;
+    }
+  }
+
+  @keyframes portrait-rim-breathe {
+    0%, 100% {
+      opacity: 0.85;
+      border-color: var(--border-accent);
+    }
+    50% {
+      opacity: 1;
+      border-color: var(--accent-violet);
+    }
+  }
+
   .portrait-entrance {
     position: relative;
     z-index: 1;

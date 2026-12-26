@@ -358,12 +358,67 @@ html.theme-vt::view-transition-old(root) {
   z-index: 1;
 }
 
-/* User motion-pause setting: halts continuous loops while keeping UI readable */
+/* Lightweight CSS tap feedback & touch ripple (mobile substitute for desktop GlowCursor) */
+.btn-primary:active,
+.btn-secondary:active,
+.btn-ghost:active,
+.social-btn:active,
+.filter-chip:active {
+  transform: scale(0.975);
+}
+
+.jl-ripple-host {
+  position: relative;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.jl-ripple {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(
+    circle,
+    rgba(139, 123, 255, 0.34) 0%,
+    rgba(85, 147, 255, 0.22) 45%,
+    transparent 74%
+  );
+  transform: scale(0);
+  opacity: 0.9;
+  animation: jl-touch-ripple 520ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+html[data-theme='light'] .jl-ripple {
+  background: radial-gradient(
+    circle,
+    rgba(98, 75, 224, 0.22) 0%,
+    rgba(38, 88, 217, 0.14) 45%,
+    transparent 74%
+  );
+}
+
+@keyframes jl-touch-ripple {
+  to {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
+/* User motion-pause setting & hidden-tab pause: halts continuous loops while keeping UI readable */
 html[data-motion='paused'] .orb,
 html[data-motion='paused'] .portrait-aura,
+html[data-motion='paused'] .portrait-back-plane,
 html[data-motion='paused'] .avail-dot,
 html[data-motion='paused'] .cue-wheel,
-html[data-motion='paused'] .gm-track {
+html[data-motion='paused'] .gm-track,
+html[data-motion='paused'] .gm-spotlight,
+html[data-tab-hidden] .orb,
+html[data-tab-hidden] .portrait-aura,
+html[data-tab-hidden] .portrait-back-plane,
+html[data-tab-hidden] .avail-dot,
+html[data-tab-hidden] .cue-wheel,
+html[data-tab-hidden] .gm-track,
+html[data-tab-hidden] .gm-spotlight {
   animation-play-state: paused !important;
 }
 
@@ -373,9 +428,12 @@ html[data-motion='paused'] .gm-track {
   }
   .orb,
   .portrait-aura,
+  .portrait-back-plane,
   .avail-dot,
   .cue-wheel,
-  .gm-track {
+  .gm-track,
+  .gm-spotlight,
+  .jl-ripple {
     animation: none !important;
   }
   *,

@@ -16,6 +16,7 @@ let ctx: gsap.Context | null = null;
 let pageTriggers: ScrollTrigger[] = [];
 let heroPlayed = false;
 let startRolesRef: () => void = () => {};
+let refreshTimer: number | null = null;
 
 const isMotionDisabled = () =>
   window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
@@ -41,6 +42,10 @@ export function revealAllContent(): void {
 }
 
 export function cleanupPortfolioMotion(): void {
+  if (refreshTimer !== null) {
+    window.clearTimeout(refreshTimer);
+    refreshTimer = null;
+  }
   if (deferredId !== null) {
     if (deferredKind === 'idle' && typeof window.cancelIdleCallback === 'function') {
       window.cancelIdleCallback(deferredId);
@@ -88,7 +93,8 @@ export function playHeroEntrance(mode: 'cinematic' | 'fast' | 'instant' = 'cinem
   }
 
   const fast = mode === 'fast';
-  const s = fast ? 0.42 : 1;
+  const compact = window.innerWidth < 768;
+  const s = fast ? 0.42 : compact ? 0.78 : 1;
 
   const tl = gsap.timeline({
     defaults: { ease: 'power3.out' },
@@ -238,6 +244,39 @@ export function initPortfolioMotion(options?: { waitForIntro?: boolean }): void 
   window.addEventListener('beforeprint', onBeforePrint);
   activeCleanup.push(() => window.removeEventListener('beforeprint', onBeforePrint));
 
+  // Pause continuous loops in background tabs and resume cleanly when visible
+  const onVisibility = () => {
+    const hidden = document.hidden;
+    document.documentElement.toggleAttribute('data-tab-hidden', hidden);
+    if (hidden) {
+      floatTween?.pause();
+    } else if (!isMotionDisabled()) {
+      floatTween?.resume();
+      scheduleRefresh();
+    }
+  };
+  document.addEventListener('visibilitychange', onVisibility);
+  activeCleanup.push(() => {
+    document.removeEventListener('visibilitychange', onVisibility);
+    document.documentElement.removeAttribute('data-tab-hidden');
+  });
+
+  // Debounced ScrollTrigger refresh after resize, orientation changes, fonts & images load
+  const scheduleRefresh = () => {
+    if (refreshTimer !== null) window.clearTimeout(refreshTimer);
+    refreshTimer = window.setTimeout(() => {
+      refreshTimer = null;
+      if (isMotionDisabled()) return;
+      pageTriggers.forEach((st) => st.refresh());
+    }, 180);
+  };
+  window.addEventListener('resize', scheduleRefresh, { passive: true });
+  window.addEventListener('orientationchange', scheduleRefresh, { passive: true });
+  activeCleanup.push(() => {
+    window.removeEventListener('resize', scheduleRefresh);
+    window.removeEventListener('orientationchange', scheduleRefresh);
+  });
+
   // Refresh ScrollTrigger & reveal visible elements when filters/search update the page
   const onContentChanged = () => {
     if (isMotionDisabled()) {
@@ -256,6 +295,35 @@ export function initPortfolioMotion(options?: { waitForIntro?: boolean }): void 
   activeCleanup.push(() => window.removeEventListener('jl-content-changed', onContentChanged));
 
   if (motionDisabled) return;
+
+  // Lightweight blue-violet tap ripple strictly on touch pointers (zero continuous tracking)
+  const RIPPLE_SELECTOR =
+    '.btn-primary, .btn-secondary, .btn-ghost, .social-btn, .filter-chip, .copy-btn, .theme-btn, .motion-btn, .menu-btn, .drawer-link, .gh-link, .cert-summary, .footer-replay';
+  const onTouchRipple = (e: PointerEvent) => {
+    if (e.pointerType !== 'touch' || isMotionDisabled()) return;
+    const rawTarget = e.target as HTMLElement | null;
+    const host = rawTarget?.closest<HTMLElement>(RIPPLE_SELECTOR);
+    if (!host) return;
+    const rect = host.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const size = Math.max(rect.width, rect.height) * 1.45;
+    const ripple = document.createElement('span');
+    ripple.className = 'jl-ripple';
+    ripple.setAttribute('aria-hidden', 'true');
+    ripple.style.width = `${size.toFixed(0)}px`;
+    ripple.style.height = `${size.toFixed(0)}px`;
+    ripple.style.left = `${(e.clientX - rect.left - size / 2).toFixed(0)}px`;
+    ripple.style.top = `${(e.clientY - rect.top - size / 2).toFixed(0)}px`;
+    host.classList.add('jl-ripple-host');
+    host.appendChild(ripple);
+    const cleanup = () => {
+      ripple.remove();
+    };
+    ripple.addEventListener('animationend', cleanup, { once: true });
+    window.setTimeout(cleanup, 560);
+  };
+  document.addEventListener('pointerdown', onTouchRipple, { passive: true });
+  activeCleanup.push(() => document.removeEventListener('pointerdown', onTouchRipple));
 
   const returnedScrolled = window.scrollY > 40;
 
@@ -389,7 +457,7 @@ export function initPortfolioMotion(options?: { waitForIntro?: boolean }): void 
           });
       }
 
-      // Experience & Education timeline vertical line draw (scrubbed, non-hiding)
+      // Experience & Education timeline vertical line draw (scrubbed on desktop AND mobile)
       localCtx?.add(() => {
         gsap.utils.toArray<HTMLElement>('[data-timeline-line]').forEach((line) => {
           const tween = gsap.fromTo(
@@ -400,7 +468,7 @@ export function initPortfolioMotion(options?: { waitForIntro?: boolean }): void 
               ease: 'none',
               scrollTrigger: {
                 trigger: line.parentElement,
-                start: 'top 80%',
+                start: 'top 84%',
                 end: 'bottom 68%',
                 scrub: 0.35,
               },
@@ -410,15 +478,15 @@ export function initPortfolioMotion(options?: { waitForIntro?: boolean }): void 
         });
       });
 
-      // Desktop-only Portrait Pointer Tilt (±5°), rim shift (≤8px), independent bg parallax
+      // Portrait interaction: pointer tilt on desktop; scroll parallax + tap feedback on touch/mobile
       const portraitStage = document.querySelector<HTMLElement>('[data-portrait-stage]');
-      if (portraitStage && finePointer) {
+      if (portraitStage) {
         const tiltCard = portraitStage.querySelector<HTMLElement>('[data-portrait-tilt]');
         const sheen = portraitStage.querySelector<HTMLElement>('[data-portrait-sheen]');
         const backPlane = portraitStage.querySelector<HTMLElement>('[data-portrait-back]');
         const bgLayer = portraitStage.querySelector<HTMLElement>('[data-portrait-bg]');
 
-        if (tiltCard) {
+        if (finePointer && tiltCard) {
           gsap.set(tiltCard, { transformPerspective: 1150, transformOrigin: '50% 50%' });
           const rx = gsap.quickTo(tiltCard, 'rotationX', { duration: 0.45, ease: 'power3.out' });
           const ry = gsap.quickTo(tiltCard, 'rotationY', { duration: 0.45, ease: 'power3.out' });
@@ -461,6 +529,60 @@ export function initPortfolioMotion(options?: { waitForIntro?: boolean }): void 
             portraitStage.removeEventListener('pointermove', onMove);
             portraitStage.removeEventListener('pointerleave', onLeave);
           });
+        } else if (!finePointer && tiltCard) {
+          // Mobile-friendly portrait: lightweight scroll-based depth + subtle tap glow (no orientation prompt)
+          const heroSec = portraitStage.closest<HTMLElement>('[data-hero]') ?? portraitStage;
+          localCtx?.add(() => {
+            if (bgLayer) {
+              const tBg = gsap.to(bgLayer, {
+                y: 26,
+                ease: 'none',
+                scrollTrigger: {
+                  trigger: heroSec,
+                  start: 'top top',
+                  end: 'bottom top',
+                  scrub: 0.35,
+                },
+              });
+              if (tBg.scrollTrigger) pageTriggers.push(tBg.scrollTrigger);
+            }
+            if (backPlane) {
+              const tBack = gsap.to(backPlane, {
+                y: 12,
+                x: -4,
+                ease: 'none',
+                scrollTrigger: {
+                  trigger: heroSec,
+                  start: 'top top',
+                  end: 'bottom top',
+                  scrub: 0.35,
+                },
+              });
+              if (tBack.scrollTrigger) pageTriggers.push(tBack.scrollTrigger);
+            }
+          });
+
+          const onPortraitTap = (e: PointerEvent) => {
+            if (e.pointerType !== 'touch' || isMotionDisabled()) return;
+            const rect = portraitStage.getBoundingClientRect();
+            const px = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+            const py = Math.min(1, Math.max(0, (e.clientY - rect.top) / rect.height));
+            gsap.fromTo(
+              tiltCard,
+              { scale: 0.98 },
+              { scale: 1, duration: 0.38, ease: 'power3.out', clearProps: 'transform' }
+            );
+            if (sheen) {
+              sheen.style.setProperty('--sx', `${(px * 100).toFixed(1)}%`);
+              sheen.style.setProperty('--sy', `${(py * 100).toFixed(1)}%`);
+              sheen.style.opacity = '0.95';
+              window.setTimeout(() => {
+                sheen.style.opacity = '0';
+              }, 380);
+            }
+          };
+          portraitStage.addEventListener('pointerdown', onPortraitTap, { passive: true });
+          activeCleanup.push(() => portraitStage.removeEventListener('pointerdown', onPortraitTap));
         }
       }
 
@@ -515,42 +637,26 @@ export function initPortfolioMotion(options?: { waitForIntro?: boolean }): void 
       }
     };
 
-    const initDeferred = () => {
-      deferredId = null;
-      deferredKind = null;
-      attachScrollReveals();
-    };
+    // Attach scroll reveals & timeline immediately so touch/mobile scrolling never misses them
+    // (content remains opacity: 1 at rest, so zero risk of blank sections or LCP delay)
+    attachScrollReveals();
 
-    if (returnedScrolled) {
-      initDeferred();
-    } else {
-      const triggerOnce = () => {
-        window.removeEventListener('scroll', triggerOnce);
-        window.removeEventListener('pointermove', triggerOnce);
-        initDeferred();
+    // Refresh ScrollTrigger positions once web fonts and images finish settling
+    document.fonts?.ready.then(() => {
+      if (ctx === localCtx && !isMotionDisabled()) scheduleRefresh();
+    });
+    if (document.readyState !== 'complete') {
+      const onWinLoad = () => {
+        if (ctx === localCtx && !isMotionDisabled()) scheduleRefresh();
       };
-      window.addEventListener('scroll', triggerOnce, { passive: true, once: true });
-      window.addEventListener('pointermove', triggerOnce, { passive: true, once: true });
-      activeCleanup.push(() => {
-        window.removeEventListener('scroll', triggerOnce);
-        window.removeEventListener('pointermove', triggerOnce);
-      });
-      const armIdle = () => {
-        if (ctx !== localCtx || deferredId !== null) return;
-        if (typeof window.requestIdleCallback === 'function') {
-          deferredKind = 'idle';
-          deferredId = window.requestIdleCallback(triggerOnce, { timeout: 1500 });
-        } else {
-          deferredKind = 'timeout';
-          deferredId = setTimeout(triggerOnce, 600) as unknown as number;
-        }
-      };
-      if (document.readyState === 'complete') armIdle();
-      else {
-        window.addEventListener('load', armIdle, { once: true });
-        activeCleanup.push(() => window.removeEventListener('load', armIdle));
-      }
+      window.addEventListener('load', onWinLoad, { once: true });
+      activeCleanup.push(() => window.removeEventListener('load', onWinLoad));
     }
+    document.querySelectorAll<HTMLImageElement>('img[loading="lazy"]').forEach((img) => {
+      if (img.complete) return;
+      img.addEventListener('load', scheduleRefresh, { once: true });
+      activeCleanup.push(() => img.removeEventListener('load', scheduleRefresh));
+    });
   } catch {
     // Fail-safe: if any animation setup throws, guarantee everything stays visible
     revealAllContent();
